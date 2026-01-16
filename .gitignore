@@ -1,0 +1,18 @@
+# Laravel
+e_clinic/vendor/
+e_clinic/node_modules/
+e_clinic/.env
+e_clinic/storage/*.key
+
+# Python
+python/__pycache__/
+python/.venv/
+*.pyc
+
+# Docker
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
