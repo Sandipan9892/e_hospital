@@ -1,18 +1,43 @@
+# =========================
 # Laravel
+# =========================
 e_clinic/vendor/
 e_clinic/node_modules/
+e_clinic/storage/*
+!e_clinic/storage/.gitignore
 e_clinic/.env
-e_clinic/storage/*.key
 
+# =========================
+# Security / local test files
+# =========================
+e_clinic/public/phpinfo.php
+e_clinic/public/db-test.php
+
+# =========================
+# Docker / Environment
+# =========================
+.env
+.env.*
+
+# =========================
+# Local DB
+# =========================
+db/
+
+# =========================
 # Python
+# =========================
 python/__pycache__/
 python/.venv/
 *.pyc
 
-# Docker
-.env
+# =========================
+# Logs
+# =========================
 *.log
 
-# OS
+# =========================
+# OS files
+# =========================
 .DS_Store
 Thumbs.db

@@ -3,244 +3,357 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>e-Hospital | Your Health, Our Priority</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Med AI | Future of Healthcare</title>
     <style>
-        :root {
-            --primary-teal: #00a884;
-            --secondary-dark: #2c3e50;
-            --light-bg: #f4f7f6;
-            --white: #ffffff;
-        }
-
+        /* CSS STYLES */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         body {
-            background-color: var(--white);
-            color: #333;
-            line-height: 1.6;
+            color: white;
+            background: #020b18;
+            overflow-x: hidden;
         }
 
-        /* Header & Nav */
+        /* Animated Background */
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+              radial-gradient(circle at 20% 20%, #00e0ff33, transparent),
+              radial-gradient(circle at 80% 80%, #0059ff33, transparent);
+            animation: moveBg 10s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes moveBg {
+            from { filter: hue-rotate(0deg); }
+            to { filter: hue-rotate(60deg); }
+        }
+
+        /* HEADER */
         header {
-            background: var(--white);
-            padding: 1rem 5%;
             display: flex;
             justify-content: space-between;
+            padding: 25px 60px;
             align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             position: sticky;
             top: 0;
-            z-index: 1000;
+            background: rgba(2, 11, 24, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
         }
 
-        .logo {
-            font-size: 1.5rem;
+        .logo { font-weight: bold; font-size: 24px; }
+        .logo span { color: #00e0ff; }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #cceeff;
+            transition: 0.3s;
+        }
+
+        nav a:hover { color: #00e0ff; }
+
+        .neon-btn {
+            background: linear-gradient(45deg,#00e0ff,#0066ff);
+            border: none;
+            padding: 12px 26px;
+            border-radius: 40px;
+            color: black;
             font-weight: bold;
-            color: var(--primary-teal);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            box-shadow: 0 0 15px #00e0ff;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        nav ul {
+        .neon-btn:hover { transform: scale(1.05); box-shadow: 0 0 25px #00e0ff; }
+
+        .ghost-btn {
+            background: transparent;
+            border: 1px solid #00e0ff;
+            color: #00e0ff;
+            padding: 12px 26px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* HERO */
+        .hero {
             display: flex;
-            list-style: none;
+            padding: 100px 60px;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 80vh;
+        }
+
+        .hero-text h1 { font-size: 65px; line-height: 1.1; }
+        .hero-text span { color: #00e0ff; }
+        .hero-text p { margin: 20px 0; max-width: 500px; color: #cceeff; font-size: 18px; }
+
+        .hero-visual { position: relative; }
+        .hero-visual img {
+            width: 380px;
+            filter: drop-shadow(0 0 20px #00e0ff);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .pulse {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px; height: 250px;
+            border-radius: 50%;
+            box-shadow: 0 0 80px #00e0ff;
+            animation: pulse 2s infinite;
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0% { opacity: .3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: .6; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: .3; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        /* STATS (Converted from PHP) */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            padding: 60px;
             gap: 20px;
         }
 
-        nav a {
-            text-decoration: none;
-            color: var(--secondary-dark);
-            font-weight: 500;
-            transition: 0.3s;
-        }
-
-        nav a:hover {
-            color: var(--primary-teal);
-        }
-
-        .login-btn {
-            background: var(--primary-teal);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 5px;
-            text-decoration: none;
-        }
-
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)), 
-                        url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1453') center/cover;
-            height: 500px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+        .stat-box {
             text-align: center;
-            padding: 0 20px;
+            background: rgba(255,255,255,.06);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 224, 255, 0.1);
         }
 
-        .hero h1 {
-            font-size: 3rem;
-            color: var(--secondary-dark);
-            margin-bottom: 1rem;
-        }
+        /* FEATURES */
+        .features { padding: 80px 60px; text-align: center; }
+        .features h2 { margin-bottom: 40px; font-size: 36px; }
 
-        .hero p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            max-width: 600px;
-        }
-
-        .hero-btns {
-            display: flex;
-            gap: 15px;
-        }
-
-        .btn {
-            padding: 12px 25px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .btn-primary {
-            background: var(--primary-teal);
-            color: white;
-        }
-
-        .btn-outline {
-            border: 2px solid var(--primary-teal);
-            color: var(--primary-teal);
-        }
-
-        /* Services Grid */
-        .services {
+        .feature-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
-            padding: 80px 10%;
-            background: var(--light-bg);
-            margin-top: -50px;
         }
 
-        .service-card {
-            background: white;
+        .feature {
+            background: rgba(255,255,255,.07);
             padding: 40px;
-            text-align: center;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            transition: transform 0.3s;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: .4s;
+            opacity: 0;
+            transform: translateY(30px);
         }
 
-        .service-card:hover {
-            transform: translateY(-10px);
+        .feature:hover {
+            transform: translateY(-12px) !important;
+            box-shadow: 0 0 25px #00e0ff;
+            background: rgba(255,255,255,0.1);
         }
 
-        .service-card i {
-            font-size: 3rem;
-            color: var(--primary-teal);
-            margin-bottom: 20px;
+        .feature span { font-size: 40px; display: block; margin-bottom: 15px; }
+
+        /* TIMELINE */
+        .timeline { padding: 80px 60px; text-align: center; }
+        .timeline-box {
+            display: flex;
+            justify-content: space-around;
+            padding: 60px 0;
+            flex-wrap: wrap;
+            gap: 20px;
         }
 
-        /* Footer */
-        footer {
-            background: var(--secondary-dark);
-            color: white;
-            padding: 50px 10% 20px;
+        .timeline-box div {
+            padding: 20px;
+            border-bottom: 3px solid #00e0ff;
+            font-weight: bold;
+            position: relative;
+        }
+
+        /* INSIGHTS */
+        .insights { padding: 80px 60px; text-align: center; }
+        .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 40px 0;
         }
 
-        .footer-col h4 {
-            margin-bottom: 20px;
-            border-left: 3px solid var(--primary-teal);
-            padding-left: 10px;
+        .card {
+            padding: 40px;
+            background: linear-gradient(135deg,#081d36,#020b18);
+            border-radius: 20px;
+            border-left: 4px solid #00e0ff;
+            text-align: left;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: 0.6s ease-out;
         }
 
-        .footer-col p, .footer-col li {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-bottom: 10px;
-            list-style: none;
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #010814;
+            border-top: 1px solid rgba(0, 224, 255, 0.1);
         }
 
+        /* Responsive */
         @media (max-width: 768px) {
-            nav { display: none; }
-            .hero h1 { font-size: 2rem; }
+            .hero { flex-direction: column; text-align: center; padding: 60px 20px; }
+            header { padding: 20px; flex-direction: column; gap: 15px; }
+            .hero-text h1 { font-size: 40px; }
+            .hero-visual img { width: 280px; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo">
-            <i class="fas fa-hand-holding-medical"></i> e-Hospital
-        </div>
-        <nav>
-            <ul>
-                <li><a href="#">Home</a></li>
-                <li><a href="#">Doctors</a></li>
-                <li><a href="#">Appointments</a></li>
-                <li><a href="#">Pharmacy</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </nav>
-        <a href="#" class="login-btn">Login / Signup</a>
-    </header>
+<div class="background"></div>
 
-    <section class="hero">
-        <h1>Your Health, Our Priority</h1>
-        <p>Connecting you to quality healthcare anytime and anywhere. Professional medical advice at your fingertips.</p>
-        <div class="hero-btns">
-            <a href="#" class="btn btn-primary">Book an Appointment</a>
-            <a href="#" class="btn btn-outline">Virtual Consultation</a>
-        </div>
-    </section>
+<header>
+    <div class="logo">🧠 Med<span>AI</span></div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="{{ route('about.us') }}">About Us</a>
+        <a href="#">Services</a>
+        <a href="{{ route('research') }}">Research</a>
+    </nav>
+    <div>
+        <button class="neon-btn">Get Started</button>
+    </div>
+</header>
 
-    <section class="services">
-        <div class="service-card">
-            <i class="fas fa-user-md"></i>
-            <h3>Find a Doctor</h3>
-            <p>Search for specialists across various medical fields.</p>
+<section class="hero">
+    <div class="hero-text">
+        <h1>Reinventing<br><span>Healthcare</span> with AI</h1>
+        <p>
+            Intelligent diagnostics, predictive medicine, and AI-powered
+            drug discovery for a healthier future.
+        </p>
+        <div class="hero-actions">
+            <button class="neon-btn" onclick="window.location.href='{{ route('explore.platform') }}'">Explore Platform</button>
+            <button class="ghost-btn">Request Demo</button>
         </div>
-        <div class="service-card">
-            <i class="fas fa-calendar-check"></i>
-            <h3>Manage Appointments</h3>
-            <p>Easy scheduling and management of your visits.</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-pills"></i>
-            <h3>Online Pharmacy</h3>
-            <p>Get your prescriptions delivered to your doorstep.</p>
-        </div>
-    </section>
+    </div>
 
-    <footer>
-        <div class="footer-col">
-            <h4>About e-Hospital</h4>
-            <p>Providing world-class digital healthcare solutions for a healthier tomorrow.</p>
-        </div>
-        <div class="footer-col">
-            <h4>Quick Links</h4>
-            <li>Privacy Policy</li>
-            <li>Terms of Service</li>
-            <li>FAQ</li>
-        </div>
-        <div class="footer-col">
-            <h4>Contact Us</h4>
-            <p><i class="fas fa-phone"></i> +1 234 567 890</p>
-            <p><i class="fas fa-envelope"></i> support@ehospital.com</p>
-        </div>
-    </footer >
+    <div class="hero-visual">
+        <img src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" alt="AI Brain">
+        <div class="pulse"></div>
+    </div>
+</section>
 
+<section class="stats">
+    <div class='stat-box'><h2>95%</h2><p>Diagnosis Accuracy</p></div>
+    <div class='stat-box'><h2>10M+</h2><p>Patient Records</p></div>
+    <div class='stat-box'><h2>500+</h2><p>Hospitals Connected</p></div>
+    <div class='stat-box'><h2>60%</h2><p>Faster Research</p></div>
+</section>
+
+<section class="features">
+    <h2>AI Capabilities</h2>
+    <div class="feature-grid">
+
+        <div class="feature">
+            <span>🧠</span>
+            <h3>Clinical Decision Support</h3>
+            <p>Assists doctors with diagnosis insights based on structured patient data.</p>
+        </div>
+
+        <div class="feature">
+            <span>📈</span>
+            <h3>Health Pattern Analysis</h3>
+            <p>Identifies trends across vitals, symptoms, and medical history.</p>
+        </div>
+
+        <div class="feature">
+            <span>⚠️</span>
+            <h3>Disease Risk Prediction</h3>
+            <p>Predicts potential conditions using longitudinal health records.</p>
+        </div>
+
+        <div class="feature">
+            <span>💊</span>
+            <h3>Prescription Safety Engine</h3>
+            <p>Detects drug interactions, contraindications, and severe side effects.</p>
+        </div>
+
+        <div class="feature">
+            <span>🛡️</span>
+            <h3>Preventive Health Alerts</h3>
+            <p>Warns patients and doctors before conditions escalate.</p>
+        </div>
+
+        <div class="feature">
+            <span>🚑</span>
+            <h3>Emergency Intelligence</h3>
+            <p>Provides instant clinical context during emergency doctor calls.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="timeline">
+    <h2>AI in Action</h2>
+    <div class="timeline-box">
+        <div>Data Collection</div>
+        <div>AI Analysis</div>
+        <div>Doctor Validation</div>
+        <div>Patient Care</div>
+    </div>
+</section>
+
+<section class="insights">
+    <h2>Latest Research</h2>
+    <div class="cards">
+        <div class="card">AI detects cancer 3 years earlier than traditional methods.</div>
+        <div class="card">Advanced ML models reduce ICU mortality rates by 24%.</div>
+        <div class="card">AI-designed drug candidates reach clinical trials 2x faster.</div>
+    </div>
+</section>
+
+<footer>
+    © <span id="year"></span> Med AI | Designed for the Future
+</footer>
+
+<script>
+    // JS SCRIPTS
+    const cards = document.querySelectorAll(".feature, .card");
+
+    const revealOnScroll = () => {
+        cards.forEach(card => {
+            const top = card.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            if (top < windowHeight - 50) {
+                card.style.opacity = 1;
+                card.style.transform = "translateY(0)";
+            }
+        });
+    };
+
+    // Initial check
+    window.addEventListener("scroll", revealOnScroll);
+    window.addEventListener("load", revealOnScroll);
+
+    // Set Current Year
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
 </body>
 </html>

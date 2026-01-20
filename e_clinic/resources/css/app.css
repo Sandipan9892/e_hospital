@@ -1,0 +1,173 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0a1a2f, #020c1b);
+    color: #fff;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    animation: slideDown 1s ease;
+}
+
+.navbar ul {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+.navbar a {
+    color: #b5dfff;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.navbar a:hover {
+    color: #00e0ff;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* BUTTONS */
+.btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.primary {
+    background: #00e0ff;
+    color: #000;
+}
+
+.outline {
+    background: transparent;
+    border: 1px solid #00e0ff;
+    color: #00e0ff;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* HERO */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 80px 60px;
+}
+
+.hero-text {
+    max-width: 50%;
+    animation: fadeInLeft 1.5s ease;
+}
+
+.hero-text h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.hero-text p {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 30px;
+}
+
+.hero-image img {
+    width: 400px;
+    animation: float 4s ease-in-out infinite;
+}
+
+/* FEATURES */
+.features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    padding: 60px;
+}
+
+.feature-card {
+    background: rgba(255,255,255,0.08);
+    padding: 30px;
+    text-align: center;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    transition: 0.4s;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 0 20px #00e0ff;
+}
+
+.feature-card span {
+    font-size: 40px;
+}
+
+/* INSIGHTS */
+.insights {
+    padding: 60px;
+    background: #081a2b;
+}
+
+.insights h2 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.insight-card {
+    padding: 25px;
+    background: linear-gradient(135deg, #0d2a44, #05182b);
+    border-radius: 12px;
+    transition: 0.4s;
+}
+
+.insight-card:hover {
+    transform: scale(1.05);
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #020c1b;
+    font-size: 14px;
+}
+
+/* ANIMATIONS */
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}

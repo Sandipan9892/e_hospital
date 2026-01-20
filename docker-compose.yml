@@ -2,15 +2,19 @@ version: "3.8"
 
 services:
   laravel:
-    build: ./laravel
+    build:
+      context: .
+      dockerfile: laravel/Dockerfile
     container_name: laravel_app
+    command: ["apache2-foreground"]
     ports:
       - "8000:80"
     volumes:
-      - ./laravel:/var/www/html
+      - ./e_clinic:/var/www/html
     depends_on:
       - db
       - python
+
     
   python:
     build: ./python
