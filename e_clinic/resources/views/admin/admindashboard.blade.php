@@ -52,6 +52,8 @@
         }
 
         .nav-link i { margin-right: 15px; width: 20px; font-size: 18px; }
+        
+        /* Active Link Styling */
         .nav-link:hover, .nav-link.active { 
             background: rgba(0, 224, 255, 0.08); 
             color: var(--neon); 
@@ -106,26 +108,37 @@
         .metric-card:hover { transform: translateY(-5px); border-color: var(--neon); }
         .metric-card h3 { font-size: 12px; color: #8899aa; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 15px; }
         .metric-card .value { font-size: 32px; font-weight: 700; color: white; }
-        .metric-card .growth { font-size: 12px; color: #00ff88; margin-top: 5px; }
 
-        /* Table Section */
-        .data-section { 
+        /* Analytics Workspace */
+        .analytics-section { 
             background: var(--card-bg); 
             border-radius: 28px; 
             padding: 30px; 
             border: 1px solid var(--border); 
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
         }
 
-        .data-section h2 { font-size: 18px; margin-bottom: 20px; font-weight: 600; }
-
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; color: #445566; font-size: 11px; text-transform: uppercase; padding-bottom: 15px; letter-spacing: 1px; }
-        td { padding: 18px 0; font-size: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); color: #ccddee; }
-
-        .status-pill { 
-            padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        .chart-placeholder {
+            flex-grow: 1;
+            margin-top: 20px;
+            border: 1px dashed rgba(0, 224, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 224, 255, 0.02);
+            position: relative;
         }
-        .status-online { background: rgba(0, 224, 255, 0.1); color: var(--neon); }
+
+        .chart-placeholder i { font-size: 60px; color: var(--neon); opacity: 0.3; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.2; }
+            50% { transform: scale(1.1); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 0.2; }
+        }
 
         .btn-logout { 
             background: rgba(255, 77, 77, 0.1); 
@@ -144,11 +157,15 @@
         <div class="logo">🧠 Med<span>AI</span></div>
         
         <div class="nav-group">
-            <a href="#" class="nav-link active"><i class="fas fa-th-large"></i> Overview</a>
-            <a href="#" class="nav-link"><i class="fas fa-user-md"></i> Doctors</a>
-            <a href="#" class="nav-link"><i class="fas fa-hospital-user"></i> Patients</a>
-            <a href="#" class="nav-link"><i class="fas fa-wave-square"></i> Diagnostics</a>
-            <a href="#" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+            <a href="{{ route('admin.dashboard') }}" class="nav-link {{ Route::currentRouteName() == 'admin.dashboard' ? 'active' : '' }}">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="{{ route('admin.overview') }}" class="nav-link {{ Route::currentRouteName() == 'admin.overview' ? 'active' : '' }}">
+                <i class="fas fa-th-large"></i> Overview
+            </a>
+            <a href="{{ route('admin.doctors') }}" class="nav-link {{ Route::currentRouteName() == 'admin.doctors' ? 'active' : '' }}"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="{{ route('admin.patient') }}" class="nav-link {{ Route::currentRouteName() == 'admin.patient' ? 'active' : '' }}"><i class="fas fa-hospital-user"></i> Patients</a>
+            <a href="{{ route('admin.diagnostics')}}" class="nav-link {{ Route::currentRouteName() == 'admin.diagnostics' ? 'active' : '' }}"><i class="fas fa-wave-square"></i> Diagnostics</a>
         </div>
 
         <button class="btn-logout" onclick="window.location.href='/admin/logout'"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -157,8 +174,8 @@
     <main>
         <header>
             <div class="header-title">
-                <h1>Command Center</h1>
-                <p>System monitoring and medical data synchronization.</p>
+                <h1>Neural Analytics</h1>
+                <p>Real-time diagnostic processing and neural engine performance.</p>
             </div>
             
             <div class="session-badge">
@@ -169,60 +186,39 @@
 
         <div class="metrics-grid">
             <div class="metric-card">
-                <h3>Total Records</h3>
-                <div class="value">24.8k</div>
-                <div class="growth">+12% this month</div>
+                <h3>System Load</h3>
+                <div class="value">24.8%</div>
+                <p style="font-size: 11px; color: #00ff88; margin-top: 5px;">Optimized Performance</p>
             </div>
             <div class="metric-card">
-                <h3>Active Nodes</h3>
-                <div class="value">42</div>
-                <div class="growth" style="color:var(--neon)">Stable Connection</div>
+                <h3>Active Queries</h3>
+                <div class="value">1,402</div>
+                <p style="font-size: 11px; color: var(--neon); margin-top: 5px;">Across 12 Nodes</p>
             </div>
             <div class="metric-card">
-                <h3>AI Analysis</h3>
-                <div class="value">158</div>
-                <div class="growth">Processed Today</div>
+                <h3>Latency</h3>
+                <div class="value">14ms</div>
+                <p style="font-size: 11px; color: #8899aa; margin-top: 5px;">Ultra Low Response</p>
             </div>
         </div>
 
-        <div class="data-section">
-            <h2>Recent Clinical Activity</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Provider</th>
-                        <th>Department</th>
-                        <th>Action</th>
-                        <th>Timestamp</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Dr. Sarah Chen</td>
-                        <td>Cardiology</td>
-                        <td>MRI Analysis Sync</td>
-                        <td>17:42:05</td>
-                        <td><span class="status-pill status-online">Synchronized</span></td>
-                    </tr>
-                    <tr>
-                        <td>Dr. Arjan Mehta</td>
-                        <td>Neurology</td>
-                        <td>Patient Intake #442</td>
-                        <td>16:15:22</td>
-                        <td><span class="status-pill status-online">Verified</span></td>
-                    </tr>
-                    <tr>
-                        <td>System Bot</td>
-                        <td>Security</td>
-                        <td>Database Backup</td>
-                        <td>15:00:00</td>
-                        <td><span class="status-pill status-online">Completed</span></td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="analytics-section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Diagnostic Throughput (24h)</h2>
+                <div style="display: flex; gap: 10px;">
+                    <span style="font-size: 11px; color: #8899aa; border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px;">Weekly</span>
+                    <span style="font-size: 11px; color: var(--neon); border: 1px solid var(--neon); padding: 5px 12px; border-radius: 8px; background: rgba(0, 224, 255, 0.05);">Real-time</span>
+                </div>
+            </div>
+
+            <div class="chart-placeholder">
+                <i class="fas fa-wave-square"></i>
+                <p style="position: absolute; bottom: 40px; color: #445566; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;">Awaiting Neural Data Stream...</p>
+            </div>
         </div>
     </main>
+
+    
 
 </body>
 </html>

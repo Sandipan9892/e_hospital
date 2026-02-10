@@ -113,7 +113,7 @@
     
     <div class="input-group">
         <label>Provider Email ID</label>
-        <input type="text" placeholder="Enter Email ID" id="adminId">
+        <input type="text" placeholder="Enter Email ID" id="adminId" autocomplete="email">
     </div>
     
     <div class="input-group">
@@ -123,7 +123,14 @@
     
     <button id="loginBtn" onclick="adminLogin()">Verify Identity</button>
     <p style="margin-top: 25px; font-size: 10px; color: #334455; letter-spacing: 0.5px;">
-        Authorized Access Only. System activity is monitored MedAI authorization system.
+        Authorized Access Only. System activity is monitored by 
+        <a href="{{ url('/') }}" 
+           style="color: #00e0ff; text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.3s;" 
+           onmouseover="this.style.textShadow='0 0 8px #00e0ff'" 
+           onmouseout="this.style.textShadow='none'">
+            MedAI
+        </a> 
+        authorization system.
     </p>
 </div>
 
@@ -132,7 +139,7 @@
         <h3 style="color:#00e0ff">Security Verification</h3>
         <p style="font-size:13px;color:#8899aa;margin-top:10px;">Authorization code sent to your device.</p>
         
-        <input type="text" id="otp" placeholder="000000" class="otp-input" maxlength="6">
+        <input type="text" id="otp" placeholder="000000" class="otp-input" maxlength="6" inputmode="numeric">
         
         <button id="verifyBtn" onclick="verifyOTP()">Complete Authentication</button>
         
@@ -151,18 +158,28 @@
 
     function startTimer() {
         timeLeft = 30;
-        document.getElementById('timerText').style.display = 'block';
-        document.getElementById('resendBtn').style.display = 'none';
-        document.getElementById('seconds').innerText = timeLeft;
+        const modal = document.getElementById('otpModal');
+        const timerText = document.getElementById('timerText');
+        const resendBtn = document.getElementById('resendBtn');
+        const secondsSpan = document.getElementById('seconds');
+        const otpInput = document.getElementById('otp');
+
+        modal.style.display = 'flex';
+        timerText.style.display = 'block';
+        resendBtn.style.display = 'none';
+        secondsSpan.innerText = timeLeft;
+        
+        // Auto-focus OTP input
+        setTimeout(() => otpInput.focus(), 100);
         
         clearInterval(countdown);
         countdown = setInterval(() => {
             timeLeft--;
-            document.getElementById('seconds').innerText = timeLeft;
+            secondsSpan.innerText = timeLeft;
             if (timeLeft <= 0) {
                 clearInterval(countdown);
-                document.getElementById('timerText').style.display = 'none';
-                document.getElementById('resendBtn').style.display = 'inline';
+                timerText.style.display = 'none';
+                resendBtn.style.display = 'inline';
             }
         }, 1000);
     }
@@ -174,6 +191,18 @@
         document.getElementById('adminId').value = '';
         document.getElementById('adminPass').value = '';
     }
+
+    // Support "Enter" key for both login and OTP verification
+    document.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            const isModalOpen = document.getElementById('otpModal').style.display === 'flex';
+            if (isModalOpen) {
+                verifyOTP();
+            } else {
+                adminLogin();
+            }
+        }
+    });
 
     async function resendLogic() {
         const resendBtn = document.getElementById('resendBtn');
@@ -213,7 +242,6 @@
             const data = await res.json();
             
             if(data.success) { 
-                document.getElementById('otpModal').style.display = 'flex'; 
                 startTimer(); 
             } else { 
                 showError(data.message || "Login Failed"); 
@@ -253,6 +281,8 @@
                 alert(data.message || "Invalid OTP.");
                 verifyBtn.innerText = "Complete Authentication";
                 verifyBtn.disabled = false;
+                otpInput.value = '';
+                otpInput.focus();
             }
         } catch(err) { 
             alert("Verification Error.");

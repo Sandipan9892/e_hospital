@@ -128,7 +128,7 @@
 <header>
     <a href="{{ route('explore.platform') }}" class="back-link">← Platform Overview</a>
     <a href="/" class="logo">🧠 Med<span>AI</span></a>
-    <a href="#" class="neon-btn">Doctor Portal</a>
+    <a href="{{ route('doctor.login') }}" class="neon-btn">Doctor Portal</a>
 </header>
 
 <main>

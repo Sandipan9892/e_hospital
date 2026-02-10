@@ -12,8 +12,8 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        '/admin/login-step-1',
-        '/admin/verify-otp',
+        // '/admin/login-step-1',
+        // '/admin/verify-otp',
     ];
 
 }

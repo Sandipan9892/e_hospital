@@ -104,4 +104,84 @@ class AdminAuthController extends Controller
 
         return response()->json(['success' => false, 'message' => 'Invalid OTP.']);
     }
+
+    public function showPage($page = 'admindashboard')
+    {
+        // 1. The Security Gatekeeper
+        if (!session()->has('admin_logged_in')) {
+            return redirect('/adminlogin');
+        }
+
+        // 2. Fetch the Admin Data
+        $admin = Admin::find(session('admin_logged_in'));
+
+        // 3. Dynamic View Selection
+        // This points to resources/views/admin/[pagename].blade.php
+        return view("admin.$page", [
+            'adminName' => $admin->name ?? 'Administrator'
+        ]);
+    }
+
+    public function showDoctors()
+    {
+        if (!session()->has('admin_logged_in')) {
+            return redirect('/adminlogin');
+        }
+
+        $admin = Admin::find(session('admin_logged_in'));
+        // Fetching all doctors from the database
+        $doctors = \App\Models\Doctor::all(); 
+
+        return view('admin.admindoctors', [
+            'adminName' => $admin->name ?? 'Administrator',
+            'doctors' => $doctors
+        ]);
+    }
+
+    public function addDoctor(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'first_name' => 'required|string|max:100',
+                'last_name' => 'required|string|max:100',
+                'email' => 'required|email|unique:doctors',
+                'password' => 'required|string|min:6',
+                'gender' => 'required',
+                'date_of_birth' => 'nullable|date', 
+                'phone' => 'required|string',
+                'specialty' => 'required|string',
+                'license_number' => 'required|string|unique:doctors',
+                'career_start_date' => 'required|date',
+                'address' => 'nullable|string'
+            ]);
+
+            // Hash the password
+            $validated['password'] = \Illuminate\Support\Facades\Hash::make($request->password);
+
+            // IMPORTANT: Set a default status so encryption doesn't try to encrypt 'null'
+            $validated['current_status'] = 'available';
+
+            \App\Models\Doctor::create($validated);
+
+            return redirect()->back()->with('success', 'Doctor registered and encrypted successfully.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // This will send the specific input errors back to your modal
+            return redirect()->back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            Log::error("Registration Error: " . $e->getMessage());
+            return redirect()->back()->with('error', 'Database Error: Could not register.');
+        }
+    }
+
+    public function deleteDoctor($id) {
+        \App\Models\Doctor::findOrFail($id)->delete();
+        return redirect()->back()->with('success', 'Doctor removed from registry.');
+    }
+
+    public function logout()
+    {
+        session()->forget(['admin_logged_in', 'admin_otp', 'pending_admin_id']);
+        return redirect('/adminlogin');
+    }
 }

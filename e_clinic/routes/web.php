@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\DoctorAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,19 +54,49 @@ Route::get('/adminlogin', function () {
 // Route for step 1
 Route::post('/admin/login-step-1', [AdminAuthController::class, 'login']);
 
-// Route for step 2a
+// Route for step 2
 Route::post('/admin/verify-otp', [AdminAuthController::class, 'verifyOtp']);
 
-// Route for step 2b
-Route::post('/admin/verify-otp', [AdminAuthController::class, 'verifyOtp']);
 
-Route::get('/admin/dashboard', function () {
-    if (!session()->has('admin_logged_in')) {
-        return redirect('/admin/login');
-    }
-    // Fetch the admin name from the database using the session ID
-    $admin = \App\Models\Admin::find(session('admin_logged_in'));
-    return view('admin.admindashboard', [
-        'adminName' => $admin->name ?? 'Administrator'
-    ]);
-})->name('admin.dashboard');
+Route::middleware(['admin.auth'])->group(function () {
+    
+    Route::get('/admin/dashboard', [AdminAuthController::class, 'showPage'])->name('admin.dashboard');
+    Route::get('/admin/overview', function() {
+        return App::make(AdminAuthController::class)->showPage('adminoverview');
+    })->name('admin.overview');
+
+    Route::get('/admin/doctors', [AdminAuthController::class, 'showDoctors'])->name('admin.doctors');
+    Route::post('/admin/add-doctor', [AdminAuthController::class, 'addDoctor'])->name('admin.add-doctor');
+    Route::delete('/admin/delete-doctor/{id}', [AdminAuthController::class, 'deleteDoctor'])->name('admin.delete-doctor');
+
+    Route::get('/admin/patient', function() {
+        return App::make(AdminAuthController::class)->showPage('adminpatient');
+    })->name('admin.patient');
+    
+    Route::get('/admin/diagnostics', function() {
+        return App::make(AdminAuthController::class)->showPage('admindiagnostics');
+    })->name('admin.diagnostics');
+
+    Route::get('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+});
+
+Route::get('/doctor/login', function () {
+    return view('doctorlogin');
+})->name('doctor.login');
+
+// Route for doctor login
+Route::post('/doctor/login-step-1', [DoctorAuthController::class, 'login'])->name('doctor.login.submit');
+
+// Route for doctor otp
+Route::post('/doctor/verify-otp', [DoctorAuthController::class, 'verifyOtp'])->name('doctor.verify.otp');
+
+Route::middleware(['doctor.auth'])->group(function () {
+    
+    Route::get('/doctor/dashboard', [DoctorAuthController::class, 'showDashboard'])->name('doctor.dashboard');
+    
+    Route::get('/doctor/logout', [DoctorAuthController::class, 'logout'])->name('doctor.logout');
+});
+
+Route::get('/patient/dashboard', function () {
+    return view('patientdashboard');
+})->name('patient.dashboard');

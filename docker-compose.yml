@@ -11,6 +11,8 @@ services:
       - "8000:80"
     volumes:
       - ./e_clinic:/var/www/html
+    env_file:               
+      - ./e_clinic/.env 
     depends_on:
       - db
       - python
