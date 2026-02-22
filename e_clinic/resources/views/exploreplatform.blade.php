@@ -187,7 +187,7 @@
 <header>
     <a href="/" class="logo">🧠 Med<span>AI</span></a>
     <div>
-        <a href="#" class="neon-btn">Login to Dashboard</a>
+        <a href="{{ route('patient.dashboard') }}" class="neon-btn">Patient Dashboard</a>
     </div>
 </header>
 

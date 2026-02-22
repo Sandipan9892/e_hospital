@@ -1,20 +1,34 @@
-from fastapi import FastAPI
-import pickle
-import pandas as pd
+from flask import Flask, request, jsonify
+from processor import MedAIBrain
 
-app = FastAPI()
+app = Flask(__name__)
 
-# Load your model once when the server starts
-model = pickle.load(open("models/disease_predictor.pkl", "rb"))
+# Initialize the brain (ensure data files are in the /data folder)
+brain = MedAIBrain(
+    'data/Processed_Training_Data.csv', 
+    'data/Disease_Specialist_Map (1).csv', 
+    'data/medication_side_effects.csv', 
+    'data/inherited_diseases.csv'
+)
 
-@app.post("/predict")
-async def predict(data: dict):
-    # Convert incoming JSON to DataFrame for the model
-    df = pd.DataFrame([data])
-    prediction = model.predict(df)
-    probability = model.predict_proba(df).max()
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.json
+    symptoms = data.get('symptoms', [])
+    patient_data = data.get('patient_data', None)
     
-    return {
-        "prediction": str(prediction[0]),
-        "confidence": float(probability)
-    }
+    result = brain.predict_hybrid(symptoms, patient_data)
+    return jsonify(result)
+
+@app.route('/next-question', methods=['POST'])
+def next_question():
+    data = request.json
+    symptoms = data.get('symptoms', [])
+    answered_no = data.get('answered_no', [])
+    
+    question = brain.get_next_question(symptoms, answered_no)
+    return jsonify({"next_question": question})
+
+if __name__ == '__main__':
+    # host 0.0.0.0 allows communication between Docker containers
+    app.run(host='0.0.0.0', port=8000)

@@ -23,7 +23,8 @@ class Doctor extends Model
         'career_start_date',
         'license_number',
         'address',
-        'current_status'
+        'current_status',
+        'map_url',
     ];
 
     protected $hidden = ['password'];
@@ -38,6 +39,7 @@ class Doctor extends Model
         'license_number'    => 'encrypted',
         'address'           => 'encrypted',
         'current_status'    => 'encrypted',
+        'map_url'           => 'encrypted',
         'career_start_date' => 'date',
     ];
 
@@ -48,5 +50,11 @@ class Doctor extends Model
         }
 
         return Carbon::parse($this->career_start_date)->diffInYears(now());
+    }
+
+    public function getAgeAttribute()
+    {
+        if (!$this->date_of_birth) return 'N/A';
+        return Carbon::parse($this->date_of_birth)->age;
     }
 }

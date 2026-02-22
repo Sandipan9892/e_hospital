@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Doctor;
-use App\Models\Patient; // Assuming you have a Patient model
+use App\Models\Patient;
+use App\Models\Prescription; 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Crypt;
@@ -102,77 +103,332 @@ class DoctorAuthController extends Controller
 
         return response()->json(['success' => false, 'message' => 'Invalid Security Code.']);
     }
-
-    public function showDashboard()
-    {
-        if (!session()->has('doctor_logged_in')) {
-            return redirect('/doctorlogin');
-        }
-
+    /**
+     * MODIFIED: Doctor Command Center (Dashboard)
+     */
+    public function showDashboard() {
         $doctor = Doctor::find(session('doctor_logged_in'));
+        // Load notes ordered by latest first
+        $notes = \App\Models\DoctorNote::where('doctor_id', $doctor->id)->latest()->get();
 
-        // This looks for resources/views/doctor/dashboard.blade.php
         return view('doctor.doctordashboard', [
-            'doctorName' => $doctor->first_name ?? 'Doctor'
+            'doctorName' => $doctor->first_name ?? $doctor->name ?? 'Doctor', 
+            'doctorMapUrl' => $doctor->map_url ?? '',
+            'notes' => $notes
         ]);
     }
 
-    /**
-     * Patient Data Access (Add and Modify Only)
-     */
-    public function showPatients()
+    public function saveNotes(Request $request)
     {
-        if (!session()->has('doctor_logged_in')) {
-            return redirect('/doctorlogin');
+        try {
+            // Explicitly grab the JSON data
+            $title = $request->json('title');
+            $content = $request->json('content');
+
+            if (!$content) {
+                return response()->json(['success' => false, 'message' => 'Content missing'], 400);
+            }
+
+            // Create the note - Attribute Encryption in Model handles the encryption automatically
+            $note = \App\Models\DoctorNote::create([
+                'doctor_id' => session('doctor_logged_in'),
+                'title'     => $title ?? 'Untitled Memo',
+                'content'   => $content,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'note' => [
+                    'title'      => $note->title, 
+                    'content'    => $note->content, 
+                    'created_at' => $note->created_at->format('M d, Y h:i A')
+                ]
+            ]);
+        } catch (\Exception $e) {
+            // This will show the actual error in your Docker logs
+            \Illuminate\Support\Facades\Log::error("Note Save Error: " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Neural Vault Error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function deleteNote($id)
+    {
+        $note = \App\Models\DoctorNote::where('id', $id)
+            ->where('doctor_id', session('doctor_logged_in'))
+            ->first();
+
+        if ($note) {
+            $note->delete();
+            return response()->json(['success' => true]);
         }
 
+        return response()->json(['success' => false, 'message' => 'Note not found.'], 404);
+    }
+
+    /**
+     * 1. UPDATE DOCTOR LOCATION (Google Maps Sync)
+     */
+    public function updateLocation(Request $request)
+    {
+        // Ensure we are getting the JSON payload correctly
+        $mapUrl = $request->json('map_url');
+
+        if (!$mapUrl) {
+            return response()->json(['success' => false, 'message' => 'Payload missing'], 400);
+        }
+
+        $doctorId = session('doctor_logged_in');
+        $doctor = \App\Models\Doctor::find($doctorId);
+
+        if ($doctor) {
+            // Assign the plain URL; Laravel's 'encrypted' cast in the Model 
+            // will automatically turn this into gibberish for the Postgres DB.
+            $doctor->map_url = $mapUrl;
+            $doctor->save(); 
+
+            return response()->json([
+                'success' => true, 
+                'message' => 'Neural coordinates encrypted and synced.'
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+    }
+
+    /**
+     * Step 6: NEW PATIENT ONBOARDING (JSON for Fetch)
+     */
+    public function storePatient(Request $request)
+    {
+        try {
+            $data = $request->json()->all();
+
+            // 1. Prepare the Date of Birth
+            $rawDob = $data['dob'] ?? null;
+            $formattedDob = null;
+
+            if ($rawDob) {
+                try {
+                    // If input is 13/11/2002, this converts it to 2002-11-13
+                    $formattedDob = \Carbon\Carbon::createFromFormat('d/m/Y', $rawDob)->format('Y-m-d');
+                } catch (\Exception $e) {
+                    // If it's already in Y-m-d (from a date picker), just use it
+                    $formattedDob = \Carbon\Carbon::parse($rawDob)->format('Y-m-d');
+                }
+            }
+
+            // 2. Map JSON data to the Model
+            $patient = \App\Models\Patient::create([
+                'first_name'       => $data['first_name'],
+                'last_name'        => $data['last_name'] ?? '',
+                'gender'           => $data['gender'] ?? null,
+
+                'dob'              => $formattedDob, // <--- FIXED HERE
+
+                'aadhar'           => $data['aadhar'] ?? null,
+                'email'            => $data['email'],
+                'phone'            => $data['phone'] ?? null,
+                'password'         => Hash::make($data['password']),
+                'blood_group'      => $data['blood_group'] ?? null,
+                'height'           => $data['height'] ?? null,
+                'weight'           => $data['weight'] ?? null,
+                'bp'               => $data['bp'] ?? null,
+                'heart_rate'       => $data['heart_rate'] ?? null,
+                'sugar_level'      => $data['sugar_level'] ?? null,
+                'allergies'        => $data['allergies'] ?? [], 
+                'chronic_diseases' => $data['chronic_diseases'] ?? [],
+                'family_history'   => $data['family_history'] ?? [],
+            ]);
+
+            return response()->json([
+                'success'    => true,
+                'patient_id' => $patient->id,
+                'message'    => 'Patient Neural Identity Archived.'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error("Patient Onboarding Error: " . $e->getMessage());
+            return response()->json([
+                'success' => false, 
+                'message' => 'Vault logic failure: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * 3. FIND PATIENT DETAILS (Decryption Gateway)
+     */
+    public function accessPatient(Request $request)
+    {
+        // 1. Fetch the patient by Aadhar
+        $patient = Patient::where('aadhar', $request->input('patient_id'))->first();
+    
+        // 2. Fetch the currently logged-in Doctor's profile for the Sidebar Card
         $doctor = Doctor::find(session('doctor_logged_in'));
-        $patients = Patient::all(); 
-
-        return view('doctor.patients', [
-            'doctorName' => $doctor->first_name ?? 'Doctor',
-            'patients' => $patients
-        ]);
-    }
-
-    /**
-     * ADD Patient Data
-     */
-    public function addPatient(Request $request)
-    {
-        if (!session()->has('doctor_logged_in')) return abort(403);
-
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'diagnosis' => 'required|string',
-            'treatment_plan' => 'required|string'
-        ]);
-
-        Patient::create($validated);
-        return redirect()->back()->with('success', 'Patient record created.');
-    }
-
-    /**
-     * MODIFY Patient Data (No Delete method included for safety)
-     */
-    public function updatePatient(Request $request, $id)
-    {
-        if (!session()->has('doctor_logged_in')) return abort(403);
-
-        $patient = Patient::findOrFail($id);
+    
+        // 3. Verify Identity via Password
+        if ($patient && \Hash::check($request->input('password'), $patient->password)) {
+            
+            // Fetch all prescriptions with Doctor relationship (Eager Loading)
+            $allPrescriptions = \App\Models\Prescription::with('doctor')
+                                ->where('patient_id', $patient->id)
+                                ->get();
         
-        $validated = $request->validate([
-            'diagnosis' => 'string',
-            'treatment_plan' => 'string'
-        ]);
-
-        $patient->update($validated);
-        return redirect()->back()->with('success', 'Patient record updated successfully.');
+            // 4. Sort: Chronic/Allergy first, then by date
+            // Note: The HTML also handles splitting "Yours" vs "Others" 
+            // using the session('doctor_logged_in') ID.
+            $prescriptions = $allPrescriptions->sort(function ($a, $b) {
+                $aCat = $a->getCategorizedDiagnosis()['type'] ?? 'normal';
+                $bCat = $b->getCategorizedDiagnosis()['type'] ?? 'normal';
+            
+                $priorityMap = ['chronic' => 1, 'allergy' => 2, 'normal' => 3];
+            
+                if ($priorityMap[$aCat] === $priorityMap[$bCat]) {
+                    return $b->created_at <=> $a->created_at; // Newer first
+                }
+                return $priorityMap[$aCat] <=> $priorityMap[$bCat];
+            });
+        
+            // 5. Pass $patient, $prescriptions, AND $doctor to the template
+            return view('doctor.patient_vault_access', compact('patient', 'prescriptions', 'doctor'));
+        }
+    
+        // 6. Redirect back with an error if verification fails
+        return back()->with('error', 'Identity Verification Failed. Access Denied.');
     }
 
+    /**
+     * 4. PRESCRIPTION SEGMENT (Commit to Database)
+     */
+    public function storePrescription(Request $request)
+    {
+        // Note: In your MCA project, this data will also be used 
+        // to check against "Medication Side Effects" in future visits.
+        $validated = $request->validate([
+            'patient_id' => 'required',
+            'disease_name' => 'required|string',
+            'medicine_name' => 'required|string',
+            'dose' => 'required',
+            'duration' => 'required',
+            'time' => 'required',
+            'food_relation' => 'required' // Before/After food
+        ]);
+
+        Prescription::create($validated);
+        
+        return response()->json(['success' => true, 'message' => 'Prescription committed to Neural Vault.']);
+    }
+
+    /**
+     * 5. PREDICTION FEEDBACK (ML Correction)
+     */
+    public function submitFeedback(Request $request)
+    {
+        $ai_prediction = $request->input('ai_disease');
+        $doctor_correction = $request->input('actual_disease');
+
+        // Logic: Log this to your doctor_feedback.csv or database
+        // for your Python Random Forest model to re-train on.
+        Log::channel('ml_feedback')->info("AI: $ai_prediction | DOC: $doctor_correction");
+
+        return response()->json(['success' => true, 'message' => 'ML Engine optimized.']);
+    }
+
+    /**
+     * CLINICAL REPORT ARCHIVING: Resolves Aadhar input to Patient UUID
+     */
+    public function archiveReport(Request $request)
+    {
+        try {
+            $data = $request->json()->all();
+            $aadharInput = $data['patient_id']; // Doctor enters Aadhar in the ID box
+
+            // 1. Resolve Aadhar to find the real Patient record
+            $patient = \App\Models\Patient::where('aadhar', $aadharInput)->first();
+
+            if (!$patient) {
+                return response()->json(['success' => false, 'message' => 'Identity not found in Neural Vault.'], 404);
+            }
+
+            $doctor = \App\Models\Doctor::find(session('doctor_logged_in'));
+
+            // 2. Insert into DB using the actual Patient UUID
+            $report = \App\Models\PatientReport::create([
+                'patient_id'   => $patient->id, // This is the 36-char UUID the DB requires
+                'doctor_id'    => $doctor->id,
+                'doctor_name'  => $doctor->first_name . ' ' . ($doctor->last_name ?? ''),
+                'report_title' => $data['report_title'],
+                'findings'     => $data['findings'],
+                'lab_facility' => $data['lab_facility']
+            ]);
+
+            return response()->json([
+                'success' => true, 
+                'message' => 'Clinical report archived for ' . $patient->first_name
+            ]);
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Archive Error: " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Uplink Error: Protocol Failure'], 500);
+        }
+    }
+
+    /**
+     * COMMIT NEURAL PRESCRIPTION
+     * Maps Aadhar to UUID and stores structured JSON medicine data
+     */
+    public function commitPrescription(Request $request)
+    {
+        try {
+            // 1. Extract JSON payload
+            $data = $request->json()->all();
+            $aadharInput = $data['patient_id']; // This is the Aadhar ID from the UI
+
+            // 2. Resolve Aadhar to find the actual Patient UUID
+            $patient = \App\Models\Patient::where('aadhar', $aadharInput)->first();
+
+            if (!$patient) {
+                return response()->json([
+                    'success' => false, 
+                    'message' => 'Patient Identity not found in vault.'
+                ], 404);
+            }
+
+            // 3. Get currently logged-in Doctor
+            $doctor = \App\Models\Doctor::find(session('doctor_logged_in'));
+
+            // 4. Create the Prescription Record
+            // Laravel handles the JSON conversion automatically due to the 'array' cast in the Model
+            $prescription = \App\Models\Prescription::create([
+                'patient_id'        => $patient->id, // Real UUID
+                'doctor_id'         => $doctor->id,
+                'doctor_name'       => $doctor->first_name . ' ' . ($doctor->last_name ?? ''),
+                'diagnosis'         => $data['diagnosis'],
+                'medicines'         => $data['medicines'], // Stores the array of name, dose, timing, etc.
+                'additional_advice' => $data['advice'] ?? null,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Prescription committed for ' . $patient->first_name,
+                'prescription_id' => $prescription->id
+            ]);
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Prescription Error: " . $e->getMessage());
+            return response()->json([
+                'success' => false, 
+                'message' => 'Vault commit failed: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Logout Functionality
+     */
     public function logout()
     {
         session()->forget(['doctor_logged_in', 'doctor_otp', 'pending_doctor_id']);
-        return redirect('/doctorlogin');
+        return redirect('/doctor/login');
     }
 }

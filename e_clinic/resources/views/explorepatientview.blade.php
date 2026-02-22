@@ -155,7 +155,7 @@
 <header>
     <a href="{{ route('explore.platform') }}" class="back-link">← Back to Platform Overview</a>
     <a href="/" class="logo">🧠 Med<span>AI</span></a>
-    <a href="#" class="neon-btn">Join Now</a>
+    <a href="{{ route('patient.dashboard')}}" class="neon-btn">Diagnose Now</a>
 </header>
 
 <main>
@@ -175,7 +175,7 @@
         </div>
 
         <div class="ui-preview">
-            <h3 style="margin-bottom: 20px; color: #00e0ff;">Live Vitals Tracker</h3>
+            <h3 style="margin-bottom: 20px; color: #00e0ff;">Vitals Tracker</h3>
             <div style="margin-bottom: 20px;">
                 <div style="display:flex; justify-content:space-between;">
                     <span>Blood Pressure</span>
@@ -237,8 +237,8 @@
 
     <section style="text-align:center; padding: 80px 20px;">
         <h2 style="font-size: 32px; margin-bottom: 20px;">Ready to take control?</h2>
-        <p style="margin-bottom: 30px; opacity: 0.8;">Create your patient account today and start your structured health journey.</p>
-        <a href="#" class="neon-btn">Create Free Account</a>
+        <p style="margin-bottom: 30px; opacity: 0.8;">Login to sync your records. Better data leads to better predictions. Authenticate now to begin your AI-assisted diagnostic scan.</p>
+        <a href="{{ route('patient.login')}}" class="neon-btn">Log In to your Account</a>
     </section>
 </main>
 

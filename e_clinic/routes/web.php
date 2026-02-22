@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\DoctorAuthController;
+use App\Http\Controllers\DiagnosticController;
+use App\Http\Controllers\PatientAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -92,11 +94,65 @@ Route::post('/doctor/verify-otp', [DoctorAuthController::class, 'verifyOtp'])->n
 
 Route::middleware(['doctor.auth'])->group(function () {
     
+    // --- The Primary Neural Workspace (Single Page) ---
     Route::get('/doctor/dashboard', [DoctorAuthController::class, 'showDashboard'])->name('doctor.dashboard');
+
+    // --- Sidebar & Profile Actions ---
+    Route::post('/doctor/save-notes', [DoctorAuthController::class, 'saveNotes'])->name('doctor.save-notes');
+    Route::delete('/doctor/delete-note/{id}', [DoctorAuthController::class, 'deleteNote'])->name('doctor.delete-note');
+
+    // Updated route: Now integrated cleanly into the group
+    Route::post('/doctor/update-location', [DoctorAuthController::class, 'updateLocation'])->name('doctor.update-location');
+
+    // --- Patient Onboarding (New Patient Section) ---
+    Route::post('/doctor/store-patient', [DoctorAuthController::class, 'storePatient'])->name('doctor.store-patient');
+
+    // --- Access & Decryption (Find Patient Section) ---
+    Route::post('/doctor/access-patient', [DoctorAuthController::class, 'accessPatient'])->name('doctor.access-patient');
+
+    // --- AI Engine Bridge (Prediction Panel Section) ---
+    Route::post('/doctor/get-prediction', [DoctorAuthController::class, 'getAIPrediction'])->name('doctor.get-prediction');
+    Route::post('/doctor/feedback', [DoctorAuthController::class, 'submitFeedback'])->name('doctor.feedback');
+
+    // --- Clinical Records (Prescription Section) ---
+    Route::post('/doctor/commit-prescription', [DoctorAuthController::class, 'commitPrescription'])->name('doctor.commit-prescription');
+    Route::post('/doctor/archive-report', [DoctorAuthController::class, 'archiveReport'])->name('doctor.archive-report');
     
+    // --- Session Termination ---
     Route::get('/doctor/logout', [DoctorAuthController::class, 'logout'])->name('doctor.logout');
 });
 
+// Move this OUTSIDE of Route::middleware(['auth'])...
+Route::post('/diagnose-scan', [App\Http\Controllers\DiagnosticController::class, 'processSymptomScan']);
+
 Route::get('/patient/dashboard', function () {
-    return view('patientdashboard');
+    return view('patient.patientdashboard');
 })->name('patient.dashboard');
+
+// View Routes
+Route::get('/patient/login', function () { return view('patientlogin'); })->name('patient.login');
+
+// Protected Route (Requires Login)
+Route::middleware(['patient.auth'])->get('/patient/vault', function () {
+    $patient = Auth::guard('patient')->user();
+
+    // Fail-safe redirect if session expired between middleware and route
+    if (!$patient) {
+        return redirect()->route('patient.login');
+    }
+
+    $prescriptions = \App\Models\Prescription::where('patient_id', $patient->id)
+        ->latest()
+        ->get();
+    
+    return view('patientvault', compact('patient', 'prescriptions'));
+})->name('patient.vault');
+
+// Logic Routes
+Route::post('/patient/login', [PatientAuthController::class, 'login'])->name('patient.auth.submit');
+Route::post('/patient/reset-password', [PatientAuthController::class, 'resetPassword'])->name('patient.reset.submit');
+Route::post('/patient/logout', [PatientAuthController::class, 'logout'])->name('patient.logout');
+
+Route::get('welcome', function () {
+    return view('welcome');
+});

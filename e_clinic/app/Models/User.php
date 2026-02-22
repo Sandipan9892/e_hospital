@@ -42,4 +42,12 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function prescriptions() {
+        return $this->hasMany(Prescription::class, 'patient_id');
+    }
+    
+    public function family_history() {
+        return $this->hasMany(FamilyHistory::class, 'patient_id');
+    }
 }
