@@ -5,6 +5,8 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\DoctorAuthController;
 use App\Http\Controllers\DiagnosticController;
 use App\Http\Controllers\PatientAuthController;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -63,21 +65,19 @@ Route::post('/admin/verify-otp', [AdminAuthController::class, 'verifyOtp']);
 Route::middleware(['admin.auth'])->group(function () {
     
     Route::get('/admin/dashboard', [AdminAuthController::class, 'showPage'])->name('admin.dashboard');
-    Route::get('/admin/overview', function() {
-        return App::make(AdminAuthController::class)->showPage('adminoverview');
-    })->name('admin.overview');
+    
+    // Cleaned up the 'overview' route
+    Route::get('/admin/overview', [AdminAuthController::class, 'showOverview'])->name('admin.overview');
 
+    // This is the core route for your 10-at-a-time decryption
     Route::get('/admin/doctors', [AdminAuthController::class, 'showDoctors'])->name('admin.doctors');
+    
     Route::post('/admin/add-doctor', [AdminAuthController::class, 'addDoctor'])->name('admin.add-doctor');
     Route::delete('/admin/delete-doctor/{id}', [AdminAuthController::class, 'deleteDoctor'])->name('admin.delete-doctor');
 
-    Route::get('/admin/patient', function() {
-        return App::make(AdminAuthController::class)->showPage('adminpatient');
-    })->name('admin.patient');
-    
-    Route::get('/admin/diagnostics', function() {
-        return App::make(AdminAuthController::class)->showPage('admindiagnostics');
-    })->name('admin.diagnostics');
+    // Directing these to specific methods makes passing the $request (for pagination) easier
+    Route::get('/admin/patient', [AdminAuthController::class, 'showPatients'])->name('admin.patient');
+    Route::get('/admin/diagnostics', [AdminAuthController::class, 'showDiagnostics'])->name('admin.diagnostics');
 
     Route::get('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 });
@@ -148,10 +148,46 @@ Route::middleware(['patient.auth'])->get('/patient/vault', function () {
     return view('patientvault', compact('patient', 'prescriptions'));
 })->name('patient.vault');
 
+Route::middleware(['patient.auth'])->get('/patient/medical-vault', function () {
+    $patient = Auth::guard('patient')->user();
+
+    if (!$patient) {
+        return redirect()->route('patient.login');
+    }
+
+    $prescriptions = \App\Models\Prescription::where('patient_id', $patient->id)
+        ->latest()
+        ->get();
+    
+    // Points strictly to your new reports page at views/patient/patientreport.blade.php
+    return view('patient.patientreport', compact('patient', 'prescriptions'));
+})->name('patient.reports.new');
+
 // Logic Routes
 Route::post('/patient/login', [PatientAuthController::class, 'login'])->name('patient.auth.submit');
 Route::post('/patient/reset-password', [PatientAuthController::class, 'resetPassword'])->name('patient.reset.submit');
 Route::post('/patient/logout', [PatientAuthController::class, 'logout'])->name('patient.logout');
+Route::post('/patient-login-uplink', [PatientAuthController::class, 'handleLogin'])->name('patient.auth.submit2');
+Route::post('/patient-logout', [PatientAuthController::class, 'handleLogout'])->name('patient.logout2');
+Route::post('/patient/password-override', [PatientAuthController::class, 'handlePasswordOverride'])->name('patient.password.reset');
+
+Route::post('/api/chat', function (Request $request) {
+    try {
+        // We use 'python' because that is your service name
+        // We use '8000' because that is the port inside the container
+        $response = Http::timeout(30)->post('http://python:8000/api/chat', [
+            'query' => $request->input('query'),
+            'url' => $request->input('url'),
+            'doctor_name' => $request->input('doctor_name'),
+        ]);
+
+        return $response->json();
+    } catch (\Exception $e) {
+        return response()->json([
+            'response' => 'Connection to Python service failed: ' . $e->getMessage()
+        ], 500);
+    }
+});
 
 Route::get('welcome', function () {
     return view('welcome');

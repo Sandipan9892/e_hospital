@@ -129,7 +129,7 @@
             </section>
 
             <section class="glass-card">
-                <h2><i class="fas fa-brain"></i> AI Match</h2>
+                <h2><i class="fas fa-brain"></i> AI Feedback</h2>
                 <div class="prediction-panel">
                     <div style="display: flex; justify-content: space-between;">
                         <span style="font-weight: 600; font-size: 18px;">GERD (Acid Reflux)</span>
@@ -368,7 +368,7 @@
             const titleInput = document.getElementById('note-title');
             const contentInput = document.getElementById('note-content');
             if (!contentInput.value.trim()) return;
-                
+
             try {
                 const response = await fetch("{{ route('doctor.save-notes') }}", {
                     method: "POST",
@@ -376,10 +376,10 @@
                     body: JSON.stringify({ title: titleInput.value, content: contentInput.value })
                 });
                 const data = await response.json();
-                
+
                 if (data.success) {
                     const nid = data.note.id;
-                    
+
                     // Using 'this.parentElement' logic ensures the button ONLY affects its own note
                     const noteHtml = `
                         <div class="note-item" id="note-${nid}">
@@ -392,11 +392,11 @@
                                     <button onclick="this.closest('.delete-confirm-overlay').style.display='none'" style="background:#334455; border:none; color:white; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:10px; font-weight:bold;">CANCEL</button>
                                 </div>
                             </div>
-                            
+
                             <button class="btn-delete-note" onclick="this.previousElementSibling.style.display='flex'">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
-                            
+
                             <h4 class="note-title-text">${data.note.title || 'Untitled Memo'}</h4>
                             <p>${data.note.content}</p>
                             <small class="note-date"><i class="far fa-clock"></i> Just now</small>

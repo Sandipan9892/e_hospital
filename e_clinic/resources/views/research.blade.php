@@ -97,7 +97,7 @@
     <a href="/" class="logo">🧠 Med<span>AI</span></a>
     <nav class="nav-links">
         <a href="{{ route('explore.platform') }}">Platform</a>
-        <a href="{{ route('about.us') }}">About</a>
+        <a href="{{ route('about.us') }}">About Us</a>
         <a href="{{ route('research') }}" style="color:#00e0ff;">Research</a>
         <a href="{{ route('contacts') }}">Contact</a>
     </nav>

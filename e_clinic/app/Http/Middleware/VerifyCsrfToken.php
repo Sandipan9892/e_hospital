@@ -14,6 +14,7 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         // '/admin/login-step-1',
         // '/admin/verify-otp',
+        'api/chat',
     ];
 
 }

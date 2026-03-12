@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Med AI | Future of Healthcare</title>
+@extends('layouts.app')
+@section('title', 'Med AI | Future of Healthcare')
+@section('extra_head')
     <style>
+        /* Keep all your original dashboard CSS here */
         /* CSS STYLES */
         * {
             margin: 0;
@@ -223,8 +221,9 @@
             .hero-visual img { width: 280px; }
         }
     </style>
-</head>
-<body>
+@endsection
+
+@section('content')
 
 <div class="background"></div>
 
@@ -237,7 +236,7 @@
         <a href="{{ route('research') }}">Research</a>
     </nav>
     <div>
-        <button class="neon-btn">Get Started</button>
+        <button onclick="window.location.href='{{ route('patient.dashboard')}}'" class="neon-btn">Get Started</button>
     </div>
 </header>
 
@@ -250,7 +249,7 @@
         </p>
         <div class="hero-actions">
             <button class="neon-btn" onclick="window.location.href='{{ route('explore.platform') }}'">Explore Platform</button>
-            <button class="ghost-btn">Request Demo</button>
+            <button onclick="window.startAssistant()" class="ghost-btn">On/Off Med AI Assistant</button>
         </div>
     </div>
 
@@ -332,7 +331,9 @@
 <footer>
     © <span id="year"></span> Med AI | Designed for the Future
 </footer>
+@endsection
 
+@section('scripts')
 <script>
     // JS SCRIPTS
     const cards = document.querySelectorAll(".feature, .card");
@@ -355,5 +356,4 @@
     // Set Current Year
     document.getElementById("year").textContent = new Date().getFullYear();
 </script>
-</body>
-</html>
+@endsection

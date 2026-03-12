@@ -1,0 +1,18 @@
+http://localhost:8000/,MedAI,About Us,Services,Research,Get Started,Explore Platform,On/Off Med AI Assistant
+http://localhost:8000/aboutus,MedAI,Platform,Research,Contact,,,
+http://localhost:8000/research,MedAI,Platform,About Us,Contact,,,
+http://localhost:8000/patient/dashboard,MedAI,Find Doctor,Initiate Scan,Login to Database,Reports,Logout,
+http://localhost:8000/exploreplatform,MedAI,Patient Dashboard,Explore Patient View,Explore Doctor WorkSpace,Explore Admin Controls,,
+http://localhost:8000/contacts,MedAI,Direct,Copy,,,,
+http://localhost:8000/explorepatientview,MedAI,Diagnose Now,Login To Your Account,,,,
+http://localhost:8000/exploredoctorworkflow,MedAI,Doctor Portal,,,,,
+http://localhost:8000/exploreadmincontrols,MedAI Admin,Main Dashboard,Sign In,,,,
+http://localhost:8000/patient/login,MedAI,Initiate Sync,Reset via Aadhar,Back to Login,,,
+http://localhost:8000/doctor/login,MedAI,Authenticate,,,,,
+http://localhost:8000/patient/vault,Patient Records,Disease History,Prescription,Lab Reports,Search,Terminate Session,
+http://localhost:8000/doctor/dashboard,Neural Workspace,Prescription,New Patient,Clinical Reports,Profile,Neural Notes,Terminate Session
+http://localhost:8000/doctor/access-patient,Bio-identity,Disease History,Prescription,Lab Reports,Search,Terminate Session,
+http://localhost:8000/patient/medical-vault,Patient Records,Disease History,Prescription,Lab Reports,Neural Backlink,Search,
+http://localhost:8000/adminlogin,MedAI,Complete Authentication,Resend OTP,Cancel,Verify Identity,,
+http://localhost:8000/admin/dashboard,Doctors,Logout,,,,,
+http://localhost:8000/admin/doctors,Filter,Search,New,Delete,Logout,Previous,Next

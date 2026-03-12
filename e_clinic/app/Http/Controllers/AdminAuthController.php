@@ -122,16 +122,32 @@ class AdminAuthController extends Controller
         ]);
     }
 
-    public function showDoctors()
+    public function showDoctors(Request $request)
     {
         if (!session()->has('admin_logged_in')) {
             return redirect('/adminlogin');
         }
-
+    
         $admin = Admin::find(session('admin_logged_in'));
-        // Fetching all doctors from the database
-        $doctors = \App\Models\Doctor::all(); 
-
+    
+        // Get search parameters from the URL
+        $search = $request->input('search');
+        $criteria = $request->input('criteria'); 
+    
+        $query = \App\Models\Doctor::query();
+    
+        // Search only the plain-text columns
+        if ($search) {
+            if ($criteria == 'specialty') {
+                $query->where('specialty', 'LIKE', "%{$search}%");
+            } elseif ($criteria == 'license') {
+                $query->where('license_number', 'LIKE', "%{$search}%");
+            }
+        }
+    
+        // This is the "Magic": Only 10 records are fetched and decrypted here
+        $doctors = $query->latest()->paginate(10)->withQueryString();
+    
         return view('admin.admindoctors', [
             'adminName' => $admin->name ?? 'Administrator',
             'doctors' => $doctors

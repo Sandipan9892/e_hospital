@@ -93,7 +93,7 @@
             <form action="{{ route('patient.auth.submit') }}" method="POST">
                 @csrf
                 <div class="input-group"><input type="text" name="aadhar" placeholder="Aadhar ID" required></div>
-                <div class="input-group"><input type="password" name="password" placeholder="Access Cipher" required></div>
+                <div class="input-group"><input type="password" name="password" placeholder="Access Password" required></div>
                 <button type="submit" class="btn-main">Initiate Sync</button>
             </form>
             <div class="footer-links">

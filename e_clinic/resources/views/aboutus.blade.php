@@ -1,9 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us | Med AI</title>
+@extends('layouts.app')
+@section('title', 'About Us | Med AI')
+@section('extra_head')
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
         body { color: white; background: #010814; overflow-x: hidden; }
@@ -80,8 +77,9 @@
             .about-hero h1 { font-size: 36px; }
         }
     </style>
-</head>
-<body>
+@endsection
+
+@section('content')
 
 <div class="background"></div>
 
@@ -89,7 +87,7 @@
     <a href="/" class="logo">🧠 Med<span>AI</span></a>
     <nav class="nav-links">
         <a href="{{ route('explore.platform') }}">Platform</a>
-        <a href="{{ route('about.us') }}" style="color:#00e0ff;">About</a>
+        <a href="{{ route('about.us') }}" style="color:#00e0ff;">About Us</a>
         <a href="{{ route('research') }}">Research</a>
         <a href="{{ route('contacts') }}">Contact</a>
     </nav>
@@ -173,5 +171,4 @@
     <p>© 2026 Med AI | Engineered with Care by the Creator Team</p>
 </footer>
 
-</body>
-</html>
+@endsection

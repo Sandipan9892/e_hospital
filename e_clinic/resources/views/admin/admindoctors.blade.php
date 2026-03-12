@@ -154,15 +154,17 @@
             </div>
         </header>
 
-        <div class="controls">
-            <select id="filterCriteria" class="filter-select">
-                <option value="0">Name</option>
-                <option value="1">Specialty</option>
-                <option value="2">Phone</option>
+        <form action="{{ route('admin.doctors') }}" method="GET" class="controls">
+            <select name="criteria" class="filter-select">
+                <option value="specialty" {{ request('criteria') == 'specialty' ? 'selected' : '' }}>Specialty</option>
+                <option value="license" {{ request('criteria') == 'license' ? 'selected' : '' }}>License No.</option>
             </select>
-            <input type="text" id="doctorSearch" class="search-bar" placeholder="🔍 Search records..." onkeyup="filterTable()">
-            <button class="btn-open-modal" onclick="openRegisterModal()">+ ADD NEW</button>
-        </div>
+            <input type="text" name="search" class="search-bar" 
+                   placeholder="🔍 Search specialty or license..." 
+                   value="{{ request('search') }}">
+            <button type="submit" class="pg-btn">SEARCH</button>
+            <button type="button" class="btn-open-modal" onclick="openRegisterModal()">+ ADD NEW</button>
+        </form>
 
         <div class="registry-container">
             <table id="doctorTable">
@@ -210,10 +212,22 @@
             </table>
 
             <div class="pagination-controls">
-                <span id="pageIndicator">Page 1 of 1</span>
+                <span>Showing {{ $doctors->firstItem() }} to {{ $doctors->lastItem() }} of {{ $doctors->total() }}</span>
+                        
                 <div class="pagination-btns">
-                    <button class="pg-btn" id="prevBtn" onclick="changePage(-1)">Previous</button>
-                    <button class="pg-btn" id="nextBtn" onclick="changePage(1)">Next</button>
+                    {{-- Previous Page Link --}}
+                    @if ($doctors->onFirstPage())
+                        <button class="pg-btn" disabled>Previous</button>
+                    @else
+                        <a href="{{ $doctors->previousPageUrl() }}" class="pg-btn" style="text-decoration: none;">Previous</a>
+                    @endif
+                
+                    {{-- Next Page Link --}}
+                    @if ($doctors->hasMorePages())
+                        <a href="{{ $doctors->nextPageUrl() }}" class="pg-btn" style="text-decoration: none;">Next</a>
+                    @else
+                        <button class="pg-btn" disabled>Next</button>
+                    @endif
                 </div>
             </div>
         </div>

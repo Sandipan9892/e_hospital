@@ -2,3 +2,7 @@ flask
 pandas
 numpy
 scikit-learn
+flask-cors
+python-dotenv
+networkx
+requests

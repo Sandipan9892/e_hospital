@@ -23,8 +23,12 @@ services:
     container_name: python_service
     volumes:
       - ./e_clinic/ml:/app                # Maps your ML code directly to /app
+    env_file:               
+      - ./e_clinic/.env
     ports:
       - "8001:8000"
+    depends_on:
+      - db
 
   db:
     image: postgres:15

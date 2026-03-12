@@ -12,19 +12,9 @@ class Doctor extends Model
     use HasFactory, HasUuids;
 
     protected $fillable = [
-        'first_name',
-        'last_name',
-        'email',
-        'password',
-        'gender',
-        'date_of_birth',
-        'phone',
-        'specialty',
-        'career_start_date',
-        'license_number',
-        'address',
-        'current_status',
-        'map_url',
+        'first_name', 'last_name', 'email', 'password', 'gender', 'address',
+        'date_of_birth', 'phone', 'specialty', 'career_start_date',
+        'license_number', 'current_status'
     ];
 
     protected $hidden = ['password'];
@@ -35,13 +25,17 @@ class Doctor extends Model
         'gender'            => 'encrypted',
         'date_of_birth'     => 'encrypted',
         'phone'             => 'encrypted',
-        'specialty'         => 'encrypted',
-        'license_number'    => 'encrypted',
+        'specialty'         => 'string',
+        'license_number'    => 'string',
         'address'           => 'encrypted',
         'current_status'    => 'encrypted',
-        'map_url'           => 'encrypted',
         'career_start_date' => 'date',
     ];
+
+    public function locations()
+    {
+        return $this->hasMany(DoctorLocation::class);
+    }
 
     public function getYearsExperienceAttribute()
     {

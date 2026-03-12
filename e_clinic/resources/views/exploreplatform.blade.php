@@ -1,9 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explore Platform | Med AI</title>
+@extends('layouts.app')
+@section('title', 'Explore Platform | Med AI')
+@section('extra_head')
     <style>
         /* CSS STYLES - Aligned with your Landing Page */
         * {
@@ -179,8 +176,9 @@
             .explore-hero h1 { font-size: 35px; }
         }
     </style>
-</head>
-<body>
+@endsection
+
+@section('content')
 
 <div class="background"></div>
 
@@ -281,7 +279,9 @@
 <footer>
     © <span id="year"></span> Med AI | Pioneering Structured Healthcare
 </footer>
+@endsection
 
+@section('scripts')
 <script>
     const cards = document.querySelectorAll(".role-card");
 
@@ -300,5 +300,4 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 </script>
 
-</body>
-</html>
+@endsection

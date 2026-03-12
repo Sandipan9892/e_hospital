@@ -17,14 +17,25 @@
         body { background: var(--deep); color: white; display: flex; height: 100vh; overflow: hidden; }
 
         /* Sidebar Styling */
-        aside { width: 280px; background: rgba(5, 10, 20, 0.95); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; backdrop-filter: blur(10px); z-index: 100; }
-        .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; text-align: center; letter-spacing: 1px; }
+        aside { width: 280px; background: rgba(5, 10, 20, 0.95); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; backdrop-filter: blur(10px); z-index: 100; height: 100vh; }
+        .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; text-align: center; letter-spacing: 1px; flex-shrink: 0; }
         .logo span { color: var(--neon); }
 
-        .glass-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 20px; padding: 15px; margin-bottom: 20px; transition: 0.5s; }
+        /* Fix for the blue underlined logo link */
+        .logo {
+            text-decoration: none !important;
+            color: white !important;
+            display: block;
+        }
+
+        .logo:hover {
+            text-decoration: none;
+            color: white;
+        }
+
+        .glass-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 20px; padding: 15px; margin-bottom: 20px; transition: 0.5s; flex-shrink: 0; }
         label { display: block; font-size: 10px; color: #8899aa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
         
-        /* Fixed Select Dropdown Visibility */
         select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #050a14; color: white; outline: none; font-size: 13px; cursor: pointer; }
         select option { background: #050a14; color: white; }
 
@@ -32,8 +43,8 @@
         .btn-action { background: rgba(0, 224, 255, 0.15); border: 1px solid var(--neon); color: var(--neon); font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; }
         .btn-action:hover { background: var(--neon); color: #000; }
 
-        .nav-link { display: flex; align-items: center; padding: 12px 15px; color: #8899aa; text-decoration: none; border-radius: 12px; transition: 0.3s; margin-bottom: 5px; font-size: 13px; cursor: pointer; }
-        .nav-link:hover { background: rgba(0, 224, 255, 0.08); color: var(--neon); }
+        .nav-link { display: flex; align-items: center; color: #8899aa; text-decoration: none; transition: 0.3s; font-size: 11px; cursor: pointer; }
+        .nav-link:hover { color: var(--neon); }
 
         /* Main Content Structure */
         main { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; position: relative; padding: 0 30px; }
@@ -74,12 +85,44 @@
         @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        /* Doctor Results Scrollable & Stylized Scrollbar */
+        #doctor-mini-results { 
+            margin-top: 10px; 
+            max-height: 65px; 
+            overflow-y: auto; 
+            font-size: 11px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--neon) transparent;
+        }
+        #doctor-mini-results::-webkit-scrollbar { width: 3px; }
+        #doctor-mini-results::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 10px; }
+
+        .doc-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .doc-entry:last-child { border-bottom: none; }
+        .doc-entry:hover { color: var(--neon); }
+
+        /* Sidebar Actions Alignment */
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
 
     <aside id="side-panel">
-        <div class="logo">🧠 Med<span>AI</span></div>
+        <a href="/" class="logo">🧠 Med<span>AI</span></a>
 
         <div class="glass-card side-element">
             <label>Neural Risk Index</label>
@@ -90,7 +133,7 @@
 
         <div class="glass-card side-element">
             <h3 style="font-size: 11px; margin-bottom: 12px; color: var(--neon); text-transform: uppercase;">Find Doctor</h3>
-            <select id="specialist-select">
+            <select id="specialist-select" size="1" onfocus="this.size=4;" onblur="this.size=1;" onchange="this.size=1; this.blur();">
                 <option value="General">General Physician</option>
                 <option value="Cardio">Cardiologist</option>
                 <option value="Neuro">Neurologist</option>
@@ -101,13 +144,19 @@
                 <option value="Allergy">Allergist</option>
             </select>
             <button class="btn-action" onclick="findDoctor()">Search Nearby</button>
-            <div id="doctor-mini-results" style="margin-top: 10px; max-height: 80px; overflow-y: auto;"></div>
+            <div id="doctor-mini-results"></div>
         </div>
 
-        <nav style="flex-grow: 1;">
-            <a onclick="showReports()" class="nav-link hidden-secure" id="nav-reports"><i class="fas fa-file-medical"></i> View My Reports</a>
-        </nav>
-        <a href="#" id="logout-btn" onclick="location.reload()" class="nav-link" style="color: var(--danger); display:none;"><i class="fas fa-power-off"></i> Logout</a>
+        <nav style="flex-grow: 1;"></nav>
+        
+        <div class="sidebar-footer">
+            @if(Auth::guard('patient')->check())
+                <a href="{{ route('patient.reports.new') }}" class="nav-link" id="nav-reports">
+                    <i class="fas fa-file-medical"></i> Reports
+                </a>
+                <a href="#" id="logout-btn" onclick="handleLogout()" class="nav-link" style="color: var(--danger);"><i class="fas fa-power-off"></i> Logout</a>
+            @endif
+        </div>
     </aside>
 
     <main>
@@ -117,10 +166,13 @@
                 <p>Uplink symptoms to the Neural Engine for analysis.</p>
             </div>
             <div id="auth-section">
-                <button class="auth-btn" id="login-trigger" onclick="toggleModal(true)">Login to Database</button>
-                <div class="user-logged" id="user-display">
-                    <i class="fas fa-user-shield"></i> <span id="patient-name">Patient Sync Active</span>
-                </div>
+                @if(Auth::guard('patient')->check())
+                    <div class="user-logged" id="user-display" style="display: block;">
+                        <i class="fas fa-user-shield"></i> <span id="patient-name">Session: {{ Auth::guard('patient')->user()->first_name }} {{ Auth::guard('patient')->user()->last_name }}</span>
+                    </div>
+                @else
+                    <button class="auth-btn" id="login-trigger" onclick="toggleModal(true)">Login to Database</button>
+                @endif
             </div>
         </header>
 
@@ -143,11 +195,27 @@
 
     <div id="login-modal">
         <div class="modal-content">
-            <h2 style="text-align:center; color: var(--neon); margin-bottom:20px;">Identity Verification</h2>
-            <input type="text" id="aadhar" placeholder="Aadhar ID" style="margin-bottom:10px; background:#000; border:1px solid var(--border);">
-            <input type="password" id="pass" placeholder="Password" style="margin-bottom:20px; background:#000; border:1px solid var(--border);">
-            <button class="btn-action" style="width:100%; padding:15px;" onclick="handleLogin()">Sync Database</button>
-            <p onclick="toggleModal(false)" style="text-align:center; margin-top:15px; font-size:12px; color:#445566; cursor:pointer;">Cancel</p>
+            <div id="login-view">
+                <h2 style="text-align:center; color: var(--neon); margin-bottom:20px;">Identity Verification</h2>
+                <div class="auth-status-msg" style="font-size: 11px; text-align: center; margin-bottom: 10px; min-height: 15px;"></div>
+                <input type="text" id="aadhar" placeholder="Aadhar ID" style="margin-bottom:10px; background:#000; border:1px solid var(--border);">
+                <input type="password" id="pass" placeholder="Password" style="margin-bottom:20px; background:#000; border:1px solid var(--border);">
+                <button class="btn-action" style="width:100%; padding:15px;" onclick="handleLogin()">Sync Database</button>
+                <div style="display:flex; justify-content: space-between; margin-top:15px;">
+                    <p onclick="toggleReset(true)" style="font-size:12px; color:var(--neon); cursor:pointer;">Reset Password?</p>
+                    <p onclick="toggleModal(false)" style="font-size:12px; color:#445566; cursor:pointer;">Cancel</p>
+                </div>
+            </div>
+
+            <div id="reset-view" style="display:none;">
+                <h2 style="text-align:center; color: var(--neon); margin-bottom:20px;">Neural Reset</h2>
+                <div class="auth-status-msg" style="font-size: 11px; text-align: center; margin-bottom: 10px; min-height: 15px;"></div>
+                <input type="text" id="reset-aadhar" placeholder="Aadhar ID" style="margin-bottom:10px; background:#000; border:1px solid var(--border);">
+                <input type="text" id="reset-dob" placeholder="Date of Birth (DD/MM/YYYY)" onkeyup="formatResetDate(this)" maxlength="10" style="margin-bottom:10px; background:#000; border:1px solid var(--border);">
+                <input type="password" id="reset-new-pass" placeholder="New Security Key" style="margin-bottom:20px; background:#000; border:1px solid var(--border);">
+                <button class="btn-action" style="width:100%; padding:15px;" onclick="handlePasswordReset()">Override Credentials</button>
+                <p onclick="toggleReset(false)" style="text-align:center; margin-top:15px; font-size:12px; color:var(--neon); cursor:pointer;">Back to Login</p>
+            </div>
         </div>
     </div>
 
@@ -158,25 +226,136 @@
 
         function toggleModal(show) {
             document.getElementById('login-modal').style.display = show ? 'flex' : 'none';
+            if(!show) toggleReset(false); // Reset to login view on close
+        }
+
+        // Toggle between Login and Reset views
+        function toggleReset(showReset) {
+            document.getElementById('login-view').style.display = showReset ? 'none' : 'block';
+            document.getElementById('reset-view').style.display = showReset ? 'block' : 'none';
+        }
+
+        function formatResetDate(e) {
+            let input = e.value.replace(/\D/g, '');
+            if (input.length > 2 && input.length <= 4) {
+                e.value = input.slice(0, 2) + '/' + input.slice(2);
+            } else if (input.length > 4) {
+                e.value = input.slice(0, 2) + '/' + input.slice(2, 4) + '/' + input.slice(4, 8);
+            }
         }
 
         function enterChatMode() {
-            document.getElementById('initial-content').classList.add('hidden-ui');
+            const initialContent = document.getElementById('initial-content');
+            if(initialContent) initialContent.classList.add('hidden-ui');
             document.querySelectorAll('.side-element').forEach(el => {
                 el.style.opacity = '0';
                 el.style.pointerEvents = 'none';
             });
         }
 
-        function handleLogin() {
+        async function handleLogin() {
             const aadhar = document.getElementById('aadhar').value;
-            if(aadhar.length > 5) {
-                toggleModal(false);
-                document.getElementById('login-trigger').style.display = 'none';
-                document.getElementById('user-display').style.display = 'block';
-                document.getElementById('patient-name').innerText = "Sandipan Belel"; 
-                document.getElementById('logout-btn').style.display = 'flex';
-                document.querySelectorAll('.hidden-secure').forEach(el => el.classList.remove('hidden-secure'));
+            const pass = document.getElementById('pass').value;
+            const btn = document.querySelector('#login-view .btn-action');     
+
+            if(!aadhar || !pass) return showAuthMessage('login-view', "Credentials required.");     
+
+            btn.innerText = "Synchronizing...";     
+
+            try {
+                const response = await fetch("{{ route('patient.auth.submit2') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ aadhar: aadhar, password: pass })
+                });     
+
+                const data = await response.json();     
+
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    showAuthMessage('login-view', data.message);
+                    btn.innerText = "Sync Database";
+                }
+            } catch (e) {
+                showAuthMessage('login-view', "Neural Engine Offline");
+                btn.innerText = "Sync Database";
+            }
+        }
+
+        // Helper to show messages in the card instead of alerts
+        function showAuthMessage(viewId, message, isError = true) {
+            const container = document.querySelector(`#${viewId} .auth-status-msg`);
+            if (container) {
+                container.innerText = message;
+                container.style.color = isError ? "var(--danger)" : "var(--neon-green)";
+                setTimeout(() => { container.innerText = ""; }, 5000);
+            }
+        }
+
+        async function handlePasswordReset() {
+            const aadhar = document.getElementById('reset-aadhar').value;
+            const dob = document.getElementById('reset-dob').value;
+            const newPass = document.getElementById('reset-new-pass').value;
+            const btn = document.querySelector('#reset-view .btn-action');
+        
+            if(!aadhar || !dob || !newPass) {
+                showAuthMessage('reset-view', "All fields required for override.");
+                return;
+            }
+        
+            btn.innerText = "Overriding...";
+            showAuthMessage('reset-view', ""); 
+        
+            try {
+                const response = await fetch("{{ route('patient.password.reset') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ aadhar: aadhar, dob: dob, password: newPass })
+                });
+            
+                const data = await response.json();
+            
+                if (data.success) {
+                    if(data.new_token) refreshNeuralToken(data.new_token);
+                    showAuthMessage('login-view', "Reset successful. Use your new key.", false);
+                    toggleReset(false); 
+                } else {
+                    showAuthMessage('reset-view', data.message || "Override Refused.");
+                }
+            } catch (e) {
+                showAuthMessage('reset-view', "Neural Link Failure.");
+            } finally {
+                btn.innerText = "Override Credentials";
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                const response = await fetch("{{ route('patient.logout') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                });
+            
+                const data = await response.json();
+                if (data.success) {
+                    window.location.reload();
+                }
+            } catch (e) {
+                console.error("Logout Error:", e);
+                window.location.reload();
             }
         }
 
@@ -191,7 +370,6 @@
 
             enterChatMode();
             
-            // Appending user message smoothly
             if(!providedText) {
                 history.insertAdjacentHTML('beforeend', `<div class="msg user-msg">${text}</div>`);
                 patientYes.push(text.toLowerCase().replace(/ /g, '_')); 
@@ -219,7 +397,6 @@
 
                 const data = await response.json();
 
-                // Scenario A: Follow-up Question (Akinator Mode)
                 if (data.next_question) {
                     const cleanQ = data.next_question.replace(/_/g, ' ');
                     history.insertAdjacentHTML('beforeend', `
@@ -230,9 +407,7 @@
                                 <button class="btn-action" style="width:auto; padding:5px 20px; border-color:var(--danger); color:var(--danger);" onclick="handleFollowUp('${data.next_question}', 'n')">No</button>
                             </div>
                         </div>`);
-                } 
-                // Scenario B: Final Diagnostic Report
-                else {
+                } else {
                     const riskColor = data.risk.includes('CRITICAL') ? 'var(--danger)' : data.risk.includes('HIGH') ? 'var(--orange)' : data.risk.includes('MODERATE') ? 'var(--warning)' : 'var(--neon-green)';
                     history.insertAdjacentHTML('beforeend', `
                         <div class="msg ai-msg">
@@ -259,19 +434,19 @@
             }
         }
 
-        // --- INTERACTIVE HANDLER ---
+        function refreshNeuralToken(newToken) {
+            document.querySelector('meta[name="csrf-token"]').setAttribute('content', newToken);
+        }
+
         function handleFollowUp(symptom, choice) {
             const history = document.getElementById('chat-history');
             const displayChoice = (choice === 'y') ? "Yes" : "No";
             
-            // Log visually without destructive innerHTML refresh
             history.insertAdjacentHTML('beforeend', `<div class="msg user-msg">${displayChoice} to ${symptom.replace(/_/g, ' ')}</div>`);
             
-            // Log logically
             if(choice === 'y') patientYes.push(symptom);
             else patientNo.push(symptom);
             
-            // Re-trigger analysis
             analyzeSymptom(true); 
         }
 
@@ -279,8 +454,29 @@
             const res = document.getElementById('doctor-mini-results');
             res.innerHTML = "Mapping nearby specialists...";
             setTimeout(() => {
-                res.innerHTML = "<div>Dr. A. Belel - 1.2km</div><div>Apollo Med Center - 3.5km</div>";
-            }, 1500);
+                res.innerHTML = `
+                    <div class="doc-entry" onclick="uplinkDoc('Dr. A. Belel', '9876543210')">Dr. A. Belel - 1.2km</div>
+                    <div class="doc-entry" onclick="uplinkDoc('Apollo Med Center', '0332456789')">Apollo Med Center - 3.5km</div>
+                    <div class="doc-entry" onclick="uplinkDoc('Dr. S. Ray', '8888877777')">Dr. S. Ray - 4.1km</div>
+                `;
+            }, 1000);
+        }
+
+        function uplinkDoc(name, phone) {
+            const history = document.getElementById('chat-history');
+            const contactCard = `
+                <div class="msg ai-msg" style="border: 1px solid var(--neon)">
+                    <i class="fas fa-satellite-dish" style="color:var(--neon)"></i> <strong>Neural Uplink established.</strong><br>
+                    Specialist: ${name}<br>
+                    Uplink Path: <a href="tel:${phone}" style="color:var(--neon); text-decoration:none; font-weight:600;">${phone}</a>
+                    <br><br>
+                    <div style="display:flex; gap:10px;">
+                        <a href="tel:${phone}" class="btn-action" style="width:auto; padding:5px 12px; font-size:10px; text-decoration:none; display:inline-block; text-align:center; border-radius:10px;">Call Specialist</a>
+                        <button class="btn-action" style="width:auto; padding:5px 12px; font-size:10px;" onclick="navigator.clipboard.writeText('${phone}'); this.innerText='COPIED'">Copy Credentials</button>
+                    </div>
+                </div>`;
+            history.insertAdjacentHTML('beforeend', contactCard);
+            history.scrollTop = history.scrollHeight;
         }
     </script>
 </body>
