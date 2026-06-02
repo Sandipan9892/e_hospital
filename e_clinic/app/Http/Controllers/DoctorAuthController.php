@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\DoctorLocation;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Prescription; 
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Crypt;
 use Twilio\Rest\Client;
+use Illuminate\Support\Facades\Http;
 
 class DoctorAuthController extends Controller
 {
@@ -113,7 +115,7 @@ class DoctorAuthController extends Controller
 
         return view('doctor.doctordashboard', [
             'doctorName' => $doctor->first_name ?? $doctor->name ?? 'Doctor', 
-            'doctorMapUrl' => $doctor->map_url ?? '',
+            'doctorSpecialty' => $doctor->specialty,
             'notes' => $notes
         ]);
     }
@@ -262,37 +264,37 @@ class DoctorAuthController extends Controller
     {
         // 1. Fetch the patient by Aadhar
         $patient = Patient::where('aadhar', $request->input('patient_id'))->first();
-    
+
         // 2. Fetch the currently logged-in Doctor's profile for the Sidebar Card
         $doctor = Doctor::find(session('doctor_logged_in'));
-    
+
         // 3. Verify Identity via Password
         if ($patient && \Hash::check($request->input('password'), $patient->password)) {
-            
+
             // Fetch all prescriptions with Doctor relationship (Eager Loading)
             $allPrescriptions = \App\Models\Prescription::with('doctor')
                                 ->where('patient_id', $patient->id)
                                 ->get();
-        
+
             // 4. Sort: Chronic/Allergy first, then by date
             // Note: The HTML also handles splitting "Yours" vs "Others" 
             // using the session('doctor_logged_in') ID.
             $prescriptions = $allPrescriptions->sort(function ($a, $b) {
                 $aCat = $a->getCategorizedDiagnosis()['type'] ?? 'normal';
                 $bCat = $b->getCategorizedDiagnosis()['type'] ?? 'normal';
-            
+
                 $priorityMap = ['chronic' => 1, 'allergy' => 2, 'normal' => 3];
-            
+
                 if ($priorityMap[$aCat] === $priorityMap[$bCat]) {
                     return $b->created_at <=> $a->created_at; // Newer first
                 }
                 return $priorityMap[$aCat] <=> $priorityMap[$bCat];
             });
-        
+
             // 5. Pass $patient, $prescriptions, AND $doctor to the template
             return view('doctor.patient_vault_access', compact('patient', 'prescriptions', 'doctor'));
         }
-    
+
         // 6. Redirect back with an error if verification fails
         return back()->with('error', 'Identity Verification Failed. Access Denied.');
     }
@@ -421,6 +423,131 @@ class DoctorAuthController extends Controller
                 'message' => 'Vault commit failed: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+    * DOCTOR PROFILE & LOCATION MANAGEMENT
+    */
+    // 1. Show the Page
+    public function showProfile() {
+        $doctorId = session('doctor_logged_in');
+        // We use find() instead of findOrFail() for a second to see if the ID is the problem
+        $doctor = \App\Models\Doctor::with('locations')->find($doctorId);
+
+        if (!$doctor) {
+            session()->forget('doctor_id');
+        
+            // Redirect to login with a "Flash Message"
+            return redirect()->route('doctor.login')->with('error', 'Authentication failed: Doctor record not found.');
+        }
+
+        return view('doctor.doctorprofile', [
+            'doctor' => $doctor,
+            'locations' => $doctor->locations
+        ]);
+    }
+
+    // 2. Add New Location (with Google Maps Sync)
+    // This function is called when the doctor submits the "Add Location" form on the profile page. It takes the form data, formats it into a structured JSON object, and saves it as a new entry in the DoctorLocation table. The Google Place ID is included in this data package for later geocoding.
+    public function syncLocationCoords($id)
+    {
+        $location = \App\Models\DoctorLocation::findOrFail($id);
+        $details = $location->locations_data;
+    
+        // Flip the status flag to activate the entry
+        $details['gps_activated'] = true;
+        $details['rating'] = 'OSM Verified';
+    
+        $location->update([
+            'locations_data' => $details
+        ]);
+    
+        return response()->json([
+            'success'   => true,
+            'latitude'  => $details['latitude'],
+            'longitude' => $details['longitude']
+        ]);
+    }
+
+    // This function is called when the doctor submits the "Add Location" form on the profile page. It takes the form data, formats it into a structured JSON object, and saves it as a new entry in the DoctorLocation table. The Google Place ID is included in this data package for later geocoding.
+    public function addLocation(Request $request)
+    {
+        // 1. Validate the incoming data
+        $request->validate([
+            'location_name' => 'required|string|max:255',
+            'google_place_id' => 'nullable|string',
+            'schedules' => 'required|array',
+        ]);
+    
+        // 2. Identify the Doctor (No need to find the Doctor Model object)
+        $doctorId = auth()->id() ?? session('doctor_logged_in'); 
+    
+        if (!$doctorId) {
+            return back()->withErrors(['error' => 'Identity sync failed. Please re-login.']);
+        }
+    
+        // 3. Format the schedules into the nested dictionary
+        $weeklySchedule = [];
+        foreach ($request->schedules as $block) {
+            $day = $block['day'];
+            $shifts = array_values(array_filter($block['shifts']));
+            if (!empty($shifts)) {
+                $weeklySchedule[$day] = $shifts;
+            }
+        }
+    
+        // 4. Build the single "Location Package"
+        $newLocationData = [
+            'location_name'   => $request->location_name,
+            'google_place_id' => $request->google_place_id,
+            'is_emergency'    => $request->boolean('emergency_service'),
+            'latitude'        => $request->input('captured_lat') ? (float)$request->input('captured_lat') : null,
+            'longitude'       => $request->input('captured_lng') ? (float)$request->input('captured_lng') : null,
+            'weekly_schedule' => $weeklySchedule,
+            'busy'            => false,
+            'gps_activated'   => false
+        ];
+    
+        try {
+            // 5. Create a NEW row in the DoctorLocation table
+            // This keeps the Doctor model completely clean
+            \App\Models\DoctorLocation::create([
+                'doctor_id'      => $doctorId,
+                'current_status' => 'available', // Default status for this specific location
+                'locations_data' => $newLocationData
+            ]);
+        
+            return back()->with('success', 'Neural map updated successfully.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Database error: ' . $e->getMessage()]);
+        }
+    }
+
+    public function deleteLocation($id)
+    {
+        $location = DoctorLocation::findOrFail($id);
+        $location->delete();
+        return back();
+    }
+
+    public function updateStatus()
+    {
+        // 1. Retrieve the doctor using the correct session key
+        $doctorId = session('doctor_logged_in');
+        $doctor = \App\Models\Doctor::find($doctorId);
+    
+        if (!$doctor) {
+            return response()->json(['error' => 'Doctor not found'], 404);
+        }
+    
+        // 2. Toggle the status
+        $doctor->current_status = ($doctor->current_status === 'available') ? 'busy' : 'available';
+        $doctor->save();
+    
+        // 3. Return the new status so the JS knows what to do
+        return response()->json([
+            'status' => $doctor->current_status
+        ]);
     }
 
     /**

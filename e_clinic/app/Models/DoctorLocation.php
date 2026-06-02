@@ -8,19 +8,14 @@ class DoctorLocation extends Model
 {
     protected $fillable = [
         'doctor_id', 
-        'location_name', 
-        'google_place_id', 
-        'latitude', 
-        'longitude', 
-        'weekly_schedule', // This holds the dictionary of times
-        'is_emergency'     // Set to true for your night-time/critical logic
+        'current_status', 
+        'locations_data', // Ensure this is here
+        // ... other fields
     ];
 
     protected $casts = [
-        'weekly_schedule' => 'array', 
-        'is_emergency'    => 'boolean',
-        'latitude'        => 'float',
-        'longitude'       => 'float',
+        // This is the line that fixes your error
+        'locations_data' => 'array', 
     ];
 
     public function doctor()

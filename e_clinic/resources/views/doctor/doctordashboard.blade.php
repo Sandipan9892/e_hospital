@@ -36,7 +36,6 @@
         
         input:focus, textarea:focus { border-color: var(--neon-blue); background: rgba(0, 224, 255, 0.05); }
         input:disabled { opacity: 0.6; cursor: not-allowed; border-color: var(--neon-green); color: var(--neon-green); }
-        .locked-card { border-color: var(--neon-green) !important; box-shadow: 0 0 20px rgba(0, 255, 136, 0.1); }
 
         .btn-action { background: linear-gradient(45deg, #00e0ff, #0077ff); border: none; padding: 12px 25px; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
         .prescription-row { display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 10px; align-items: start; }
@@ -73,7 +72,6 @@
         .search-container input { padding-left: 30px; margin-bottom: 0; background: rgba(0,0,0,0.2); }
 
         .profile-side { display: flex; flex-direction: column; gap: 25px; height: 100%; overflow: hidden; padding-bottom: 20px;}
-        .toggle-icon { cursor: pointer; transition: 0.3s; }
         .history-item { display: flex; gap: 10px; margin-bottom: 10px; }
         .btn-remove { background: none; border: none; color: var(--danger); cursor: pointer; margin-top: 12px; }
 
@@ -224,10 +222,22 @@
         </div>
 
         <div class="profile-side">
-            <section class="glass-card" id="location-card" style="flex-shrink: 0;">
-                <div style="text-align: center; margin-bottom: 15px;"><i class="fas fa-user-md fa-2x" style="color: var(--neon-blue);"></i><h3 style="margin-top:10px; font-size: 16px;">Dr. {{ $doctorName }}</h3></div>
-                <input type="text" id="map-url" value="{{ $doctorMapUrl }}" placeholder="Map URL">
-                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 12px;"><span style="font-size: 11px;">Sync Status</span><i class="fas fa-toggle-off fa-lg toggle-icon" id="sync-toggle" onclick="toggleNeuralLock()"></i></div>
+            <section class="glass-card" style="flex-shrink: 0; text-align: center; border-color: rgba(0, 224, 255, 0.3);">
+                <div style="position: relative; width: 80px; height: 80px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+                    <div style="position: absolute; inset: 0; border: 2px solid var(--neon-blue); border-radius: 50%; animation: pulse 2s infinite;"></div>
+
+                    <i class="fas fa-user-md" style="font-size: 45px; color: var(--neon-blue); text-shadow: 0 0 15px rgba(0, 224, 255, 0.5); z-index: 2;"></i>
+                </div>
+            
+                <h3 style="font-size: 18px; margin-bottom: 5px;">Dr. {{ $doctorName }}</h3>
+
+                <p style="font-size: 11px; color: var(--neon-blue); text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px;">
+                    {{ $doctorSpecialty ?? 'Medical Practitioner' }}
+                </p>
+            
+                <a href="{{ route('doctor.profile') }}" class="btn-action" style="display: block; text-decoration: none; font-size: 13px; background: rgba(0, 224, 255, 0.1); border: 1px solid var(--neon-blue);">
+                    <i class="fas fa-tools" style="margin-right: 8px;"></i> CONFIGURE PROFILE
+                </a>
             </section>
 
             <section class="glass-card" style="display: flex; flex-direction: column; flex-grow: 1; overflow: hidden;">
@@ -312,15 +322,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('map-url');
-            if (input && input.value.trim() !== "") {
-                const toggle = document.getElementById('sync-toggle');
-                toggle.classList.replace('fa-toggle-off', 'fa-toggle-on');
-                toggle.style.color = "var(--neon-green)";
-                input.disabled = true;
-                document.getElementById('location-card').classList.add('locked-card');
-            }
-            
             const quotes = ['"Precision in data leads to care."', '"Technology empowers the human touch."', '"Data-driven insights, patient outcomes."'];
             setInterval(() => {
                 const quoteEl = document.getElementById('motivation-text');
@@ -493,26 +494,6 @@
             } catch (e) { console.error(e); btn.innerText = originalText; }
         }
 
-        async function toggleNeuralLock() {
-            const toggle = document.getElementById('sync-toggle');
-            const input = document.getElementById('map-url');
-            if (toggle.classList.contains('fa-toggle-off')) {
-                toggle.classList.replace('fa-toggle-off', 'fa-toggle-on');
-                toggle.style.color = "var(--neon-green)";
-                input.disabled = true;
-                document.getElementById('location-card').classList.add('locked-card');
-                await fetch("{{ route('doctor.update-location') }}", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": "{{ csrf_token() }}" },
-                    body: JSON.stringify({ map_url: input.value })
-                });
-            } else {
-                toggle.classList.replace('fa-toggle-on', 'fa-toggle-off');
-                toggle.style.color = "#444";
-                input.disabled = false;
-                document.getElementById('location-card').classList.remove('locked-card');
-            }
-        }
 
         async function commitPrescription() {
             const btn = document.getElementById('btn-commit-pres');

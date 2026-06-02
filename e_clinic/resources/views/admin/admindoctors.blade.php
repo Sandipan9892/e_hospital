@@ -201,6 +201,7 @@
                                 <div class="detail-box"><label>Email ID</label><span>{{ $doctor->email }}</span></div>
                                 <div class="detail-box"><label>License No.</label><span style="font-family:monospace; color:var(--neon);">{{ $doctor->license_number }}</span></div>
                                 <div class="detail-box"><label>Gender & Exp</label><span>{{ $doctor->gender }} | {{ $doctor->years_experience }} {{ Str::plural('Year', $doctor->years_experience) }}</span></div>
+                                <div class="detail-box"><label>Age</label><span>{{ $doctor->age }} {{ Str::plural('Year', $doctor->age) }}</span></div>
                                 <div class="detail-box" style="grid-column: span 2;"><label>Professional Address</label><span>{{ $doctor->address ?? 'N/A' }}</span></div>
                             </div>
                         </td>
@@ -213,7 +214,7 @@
 
             <div class="pagination-controls">
                 <span>Showing {{ $doctors->firstItem() }} to {{ $doctors->lastItem() }} of {{ $doctors->total() }}</span>
-                        
+
                 <div class="pagination-btns">
                     {{-- Previous Page Link --}}
                     @if ($doctors->onFirstPage())

@@ -101,8 +101,20 @@ Route::middleware(['doctor.auth'])->group(function () {
     Route::post('/doctor/save-notes', [DoctorAuthController::class, 'saveNotes'])->name('doctor.save-notes');
     Route::delete('/doctor/delete-note/{id}', [DoctorAuthController::class, 'deleteNote'])->name('doctor.delete-note');
 
-    // Updated route: Now integrated cleanly into the group
-    Route::post('/doctor/update-location', [DoctorAuthController::class, 'updateLocation'])->name('doctor.update-location');
+    // Show the profile page
+    Route::get('/doctor/profile', [DoctorAuthController::class, 'showProfile'])->name('doctor.profile');
+    
+    // Links the "Commit Location" button
+    Route::post('/doctor/add-location', [DoctorAuthController::class, 'addLocation'])->name('doctor.add-location');
+    
+    // Links the "Trash" icon in the Vault
+    Route::delete('/doctor/delete-location/{id}', [DoctorAuthController::class, 'deleteLocation'])->name('doctor.delete-location');
+
+    // Links the "ACTIVE/BUSY" toggle
+    Route::post('/doctor/update-status', [DoctorAuthController::class, 'updateStatus'])->name('doctor.update-status');
+    
+    // Links the "Activate GPS" satellite icon
+    Route::post('/doctor/location/{id}/sync', [DoctorAuthController::class, 'syncLocationCoords'])->name('doctor.sync-location');
 
     // --- Patient Onboarding (New Patient Section) ---
     Route::post('/doctor/store-patient', [DoctorAuthController::class, 'storePatient'])->name('doctor.store-patient');
