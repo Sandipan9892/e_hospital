@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36026688/README.md)
+[README (2).md](https://github.com/user-attachments/files/36026938/README.2.md)
 # MedAI (e_hospital)
 
 A Docker-based hospital platform built with Laravel and Python. It connects patients, doctors and hospitals in one web app, with an AI symptom checker that suggests which specialist to see.
@@ -54,5 +54,12 @@ When the containers are running, open the app in your browser at `http://127.0.0
 
 ## Contributors
 
-- [@Sandipan9892](https://github.com/Sandipan9892)
-- Devlina Saha ([@devlinasaha](https://github.com/devlinasaha)) – front-end page design, OTP verification with Twilio, and parts of the database system
+MedAI was built by a team of five:
+
+| Name | Role |
+| --- | --- |
+| Sandipan Belel ([@Sandipan9892](https://github.com/Sandipan9892)) | Lead Developer / Backend / ML Engineer |
+| Ripan Bhattacharya | Data Scientist |
+| Sayan Ghorai | UI/UX Designer / Frontend |
+| Durba Khusari | Cybersecurity / Database Admin |
+| Devlina Saha ([@devlinasaha](https://github.com/devlinasaha)) | Front-end web page design / OTP verification with Twilio / and parts of the database system |
